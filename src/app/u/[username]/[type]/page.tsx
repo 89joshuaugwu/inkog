@@ -174,7 +174,7 @@ export default function TypedMessagePage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
+      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#090713" }}>
         <div className="w-10 h-10 rounded-full border-2 animate-spin"
           style={{ borderColor: "#8B5CF6", borderTopColor: "transparent" }} />
       </div>
@@ -184,10 +184,10 @@ export default function TypedMessagePage() {
   if (!profile) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen text-center px-6"
-        style={{ backgroundColor: "#0A0A0A" }}>
+        style={{ backgroundColor: "#090713" }}>
         <p style={{ fontSize: 64, marginBottom: 16 }}>👻</p>
         <h1 className="font-display font-bold text-white mb-2" style={{ fontSize: 28 }}>User not found</h1>
-        <p className="font-body text-sm" style={{ color: "#6B7280" }}>This Inkognito profile doesn&apos;t exist.</p>
+        <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>This Inkognito profile doesn&apos;t exist.</p>
       </div>
     );
   }
@@ -203,7 +203,7 @@ export default function TypedMessagePage() {
           }
         `}</style>
         <div className="flex flex-col items-center justify-center min-h-screen text-center px-6"
-          style={{ backgroundColor: "#0A0A0A" }}>
+          style={{ backgroundColor: "#090713" }}>
           <div style={{ animation: "popIn 0.5s cubic-bezier(0.34,1.56,0.64,1)", fontSize: 80, marginBottom: 16 }}>
             {config.emoji}
           </div>
@@ -211,7 +211,7 @@ export default function TypedMessagePage() {
             style={{ fontSize: "clamp(22px,5vw,30px)", letterSpacing: "-0.5px" }}>
             {config.badgeLabel} sent!
           </h1>
-          <p className="font-body text-sm mb-8" style={{ color: "#6B7280", maxWidth: 280 }}>
+          <p className="font-body text-sm mb-8" style={{ color: "#A7A1B8", maxWidth: 280 }}>
             Your {config.badgeLabel.toLowerCase()} was delivered anonymously to {profile.displayName?.split(" ")[0]}.
           </p>
           <div className="flex flex-col gap-3 w-full" style={{ maxWidth: 320 }}>
@@ -256,7 +256,7 @@ export default function TypedMessagePage() {
         .send-btn:active:not(:disabled) { transform: scale(0.98); }
       `}</style>
 
-      <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#0A0A0A" }}>
+      <div className="ink-compose flex flex-col">
         {/* Type-specific ambient glow */}
         <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
           <div style={{
@@ -268,8 +268,8 @@ export default function TypedMessagePage() {
           }} />
         </div>
 
-        <div className="relative z-10 flex-1 flex items-center justify-center px-4 py-12 page-fade">
-          <div className="w-full" style={{ maxWidth: 460 }}>
+        <div className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12 page-fade">
+          <div className="ink-compose-body">
 
             {/* Profile header */}
             <div className="text-center mb-6">
@@ -305,7 +305,7 @@ export default function TypedMessagePage() {
                 style={{ fontSize: "clamp(20px,5vw,26px)", letterSpacing: "-0.5px" }}>
                 {profile.displayName}
               </h1>
-              <p className="font-body text-sm" style={{ color: "#6B7280" }}>
+              <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
                 @{profile.username}
               </p>
             </div>
@@ -328,9 +328,9 @@ export default function TypedMessagePage() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSend}>
-              <div style={{
-                backgroundColor: "#111111",
+            <form onSubmit={handleSend} aria-label="Send a message">
+              <div className="ink-compose-panel" style={{
+                backgroundColor: "#151224",
                 border: `1px solid ${focused ? config.badgeBorder : "rgba(255,255,255,0.08)"}`,
                 borderRadius: 24,
                 padding: "24px",
@@ -348,6 +348,7 @@ export default function TypedMessagePage() {
                 {config.inputType === "text" ? (
                   <input
                     type="text"
+                    aria-label="Your message"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     onFocus={() => setFocused(true)}
@@ -356,7 +357,7 @@ export default function TypedMessagePage() {
                     maxLength={100}
                     className="w-full font-body outline-none"
                     style={{
-                      backgroundColor: "#0A0A0A",
+                      backgroundColor: "#090713",
                       color: "#FFFFFF",
                       fontSize: 15,
                       padding: "14px 16px",
@@ -369,7 +370,8 @@ export default function TypedMessagePage() {
                 ) : (
                   <div className="relative">
                     <textarea
-                      value={message}
+                      aria-label="Your message"
+                    value={message}
                       onChange={(e) => e.target.value.length <= 500 && setMessage(e.target.value)}
                       onFocus={() => setFocused(true)}
                       onBlur={() => setFocused(false)}
@@ -377,7 +379,7 @@ export default function TypedMessagePage() {
                       rows={4}
                       className="w-full font-body text-sm outline-none resize-none"
                       style={{
-                        backgroundColor: "#0A0A0A",
+                        backgroundColor: "#090713",
                         color: "#FFFFFF",
                         fontSize: 15,
                         lineHeight: "24px",
@@ -408,11 +410,11 @@ export default function TypedMessagePage() {
                 <div className="flex items-center justify-between mt-2 px-1">
                   {config.validation === "exactWords3" ? (
                     <span className="font-body text-xs transition-colors duration-200"
-                      style={{ color: wordCount === 3 ? "#84CC16" : wordCount > 3 ? "#EF4444" : "#6B7280" }}>
+                      style={{ color: wordCount === 3 ? "#84CC16" : wordCount > 3 ? "#EF4444" : "#A7A1B8" }}>
                       {wordCount}/3 words {wordCount === 3 ? "✓" : ""}
                     </span>
                   ) : (
-                    <span className="font-body text-xs" style={{ color: "#6B7280" }}>
+                    <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                       {message.length}/500
                     </span>
                   )}
@@ -424,17 +426,20 @@ export default function TypedMessagePage() {
                 </div>
 
                 {/* Sender toggle */}
-                <div className="flex items-center gap-3 mt-4 px-3 py-3 rounded-xl"
+                <div className="ink-sender-row flex items-center gap-3 mt-4 px-3 py-3 rounded-xl"
                   style={{ backgroundColor: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}>
                   <button
                     type="button"
                     onClick={() => setShowName(!showName)}
+                    aria-label="Include your name"
+                    role="switch"
+                    aria-checked={showName}
                     className="relative cursor-pointer flex-shrink-0"
                     style={{ width: 40, height: 22, borderRadius: 11, backgroundColor: showName ? accentColor : "rgba(255,255,255,0.1)", border: "none", transition: "background 0.25s" }}>
                     <span className="absolute top-1 rounded-full bg-white transition-all duration-200"
                       style={{ width: 18, height: 18, left: showName ? 20 : 2 }} />
                   </button>
-                  <span className="font-body text-xs" style={{ color: showName ? "rgba(255,255,255,0.7)" : "#6B7280" }}>
+                  <span className="font-body text-xs" style={{ color: showName ? "rgba(255,255,255,0.7)" : "#A7A1B8" }}>
                     {showName ? "✍️ Sending as" : "👻 Sending anonymously"}
                   </span>
                   {showName && (
@@ -442,6 +447,7 @@ export default function TypedMessagePage() {
                       type="text"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
+                      aria-label="Your name"
                       placeholder="Your name"
                       maxLength={30}
                       className="flex-1 font-body text-xs outline-none"
@@ -475,7 +481,7 @@ export default function TypedMessagePage() {
                 ) : cooldown ? "Wait a moment..." : `Send ${config.badgeLabel} ${config.emoji}`}
               </button>
 
-              <p className="font-body text-xs text-center mt-4" style={{ color: "rgba(255,255,255,0.18)" }}>
+              <p className="font-body text-xs text-center mt-4" style={{ color: "rgba(255,255,255,0.62)" }}>
                 🔒 Completely anonymous. No sender info stored.
               </p>
             </form>

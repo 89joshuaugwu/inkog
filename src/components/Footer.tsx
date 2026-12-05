@@ -14,7 +14,7 @@ export default function Footer() {
       id="footer"
       className="w-full border-t"
       style={{
-        backgroundColor: "#0A0A0A",
+        backgroundColor: "#090713",
         borderTopColor: "rgba(139, 92, 246, 0.15)",
       }}
     >
@@ -39,7 +39,7 @@ export default function Footer() {
             </Link>
             <p
               className="font-body text-sm leading-6"
-              style={{ color: "#6B7280" }}
+              style={{ color: "#A7A1B8" }}
             >
               Nigeria&apos;s boldest anonymous messaging platform. Say what you
               really feel — no fear, no judgment.
@@ -75,19 +75,19 @@ export default function Footer() {
           className="border-t pt-8 flex flex-col md:flex-row items-center justify-between gap-4"
           style={{ borderTopColor: "rgba(139, 92, 246, 0.1)" }}
         >
-          <p className="font-body text-xs" style={{ color: "#6B7280" }}>
+          <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>
             © {currentYear} Inkognito. All rights reserved.
           </p>
           <div className="flex items-center gap-3">
-            <Link href="/privacy" className="font-body text-xs no-underline transition-colors duration-150" style={{ color: "#6B7280" }}>
+            <Link href="/privacy" className="font-body text-xs no-underline transition-colors duration-150" style={{ color: "#A7A1B8" }}>
               Privacy
             </Link>
             <span style={{ color: "rgba(139,92,246,0.3)" }}>·</span>
-            <Link href="/terms" className="font-body text-xs no-underline transition-colors duration-150" style={{ color: "#6B7280" }}>
+            <Link href="/terms" className="font-body text-xs no-underline transition-colors duration-150" style={{ color: "#A7A1B8" }}>
               Terms
             </Link>
             <span style={{ color: "rgba(139,92,246,0.3)" }}>·</span>
-            <span className="font-body text-xs" style={{ color: "#6B7280" }}>
+            <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>
               Made with 💜 in Nigeria
             </span>
           </div>
@@ -102,9 +102,9 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
     <Link
       href={href}
       className="font-body text-sm no-underline transition-colors duration-150"
-      style={{ color: "#6B7280" }}
+      style={{ color: "#A7A1B8" }}
       onMouseEnter={(e) => (e.currentTarget.style.color = "#A78BFA")}
-      onMouseLeave={(e) => (e.currentTarget.style.color = "#6B7280")}
+      onMouseLeave={(e) => (e.currentTarget.style.color = "#A7A1B8")}
     >
       {children}
     </Link>

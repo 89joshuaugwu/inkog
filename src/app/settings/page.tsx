@@ -74,7 +74,7 @@ export default function SettingsPage() {
     return (
       <div
         className="flex items-center justify-center min-h-screen"
-        style={{ backgroundColor: "#0A0A0A" }}
+        style={{ backgroundColor: "#090713" }}
       >
         <div
           className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin"
@@ -89,7 +89,7 @@ export default function SettingsPage() {
   const shareLink = `${typeof window !== "undefined" ? window.location.origin : ""}/u/${userProfile.username}`;
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "#090713" }}>
       {/* Settings Content */}
       <div className="max-w-[600px] mx-auto px-6 py-10">
         <h1
@@ -100,8 +100,8 @@ export default function SettingsPage() {
         </h1>
 
         {/* Profile Photo */}
-        <div className="mb-8" style={{ backgroundColor: "#141414", border: "1px solid rgba(139,92,246,0.1)", borderRadius: "16px", padding: "24px" }}>
-          <h4 className="font-body text-xs font-extrabold mb-4" style={{ color: "#6B7280", letterSpacing: "0.2px" }}>PROFILE PHOTO</h4>
+        <div className="mb-8" style={{ backgroundColor: "#151224", border: "1px solid rgba(139,92,246,0.1)", borderRadius: "16px", padding: "24px" }}>
+          <h4 className="font-body text-xs font-extrabold mb-4" style={{ color: "#A7A1B8", letterSpacing: "0.2px" }}>PROFILE PHOTO</h4>
           <div className="flex items-center gap-6">
             {userProfile.photoURL ? (
               <Image src={userProfile.photoURL} alt={userProfile.displayName} width={80} height={80} className="rounded-full w-20 h-20 object-cover" />
@@ -132,7 +132,7 @@ export default function SettingsPage() {
                   }}
                 />
               </label>
-              <p className="font-body text-xs mt-2" style={{ color: "#6B7280" }}>JPG, PNG, WebP. Max 5MB.</p>
+              <p className="font-body text-xs mt-2" style={{ color: "#A7A1B8" }}>JPG, PNG, WebP. Max 5MB.</p>
             </div>
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function SettingsPage() {
               className="font-body text-sm font-bold cursor-pointer transition-all duration-200 whitespace-nowrap shrink-0"
               style={{
                 backgroundColor: copied ? "#84CC16" : "#8B5CF6",
-                color: copied ? "#0A0A0A" : "#FFFFFF",
+                color: copied ? "#090713" : "#FFFFFF",
                 padding: "12px 24px",
                 borderRadius: "28px",
                 border: "none",
@@ -187,7 +187,7 @@ export default function SettingsPage() {
         <form onSubmit={handleSave}>
           <div
             style={{
-              backgroundColor: "#141414",
+              backgroundColor: "#151224",
               border: "1px solid rgba(139, 92, 246, 0.2)",
               borderRadius: "20px",
               padding: "32px",
@@ -213,14 +213,14 @@ export default function SettingsPage() {
                 style={{
                   backgroundColor: "rgba(20, 20, 20, 0.8)",
                   border: "1px solid rgba(139, 92, 246, 0.15)",
-                  color: "#6B7280",
+                  color: "#A7A1B8",
                 }}
               >
                 @{userProfile.username}
               </div>
               <p
                 className="font-body text-xs mt-1.5"
-                style={{ color: "#6B7280" }}
+                style={{ color: "#A7A1B8" }}
               >
                 Username cannot be changed
               </p>
@@ -242,7 +242,7 @@ export default function SettingsPage() {
                 maxLength={50}
                 className="w-full font-body outline-none transition-all duration-200"
                 style={{
-                  backgroundColor: "#0A0A0A",
+                  backgroundColor: "#090713",
                   color: "#FFFFFF",
                   fontSize: "14px",
                   fontWeight: 400,
@@ -280,7 +280,7 @@ export default function SettingsPage() {
                 maxLength={200}
                 className="w-full font-body outline-none resize-y transition-all duration-200"
                 style={{
-                  backgroundColor: "#0A0A0A",
+                  backgroundColor: "#090713",
                   color: "#FFFFFF",
                   fontSize: "14px",
                   fontWeight: 400,
@@ -318,7 +318,7 @@ export default function SettingsPage() {
                 maxLength={100}
                 className="w-full font-body outline-none transition-all duration-200"
                 style={{
-                  backgroundColor: "#0A0A0A",
+                  backgroundColor: "#090713",
                   color: "#FFFFFF",
                   fontSize: "14px",
                   fontWeight: 400,
@@ -340,7 +340,7 @@ export default function SettingsPage() {
               />
               <p
                 className="font-body text-xs mt-1.5"
-                style={{ color: "#6B7280" }}
+                style={{ color: "#A7A1B8" }}
               >
                 This is the label visitors see on your anonymous message form
               </p>
@@ -354,7 +354,7 @@ export default function SettingsPage() {
               className="w-full font-body text-sm font-bold cursor-pointer transition-all duration-200 disabled:opacity-50"
               style={{
                 backgroundColor: saved ? "#84CC16" : "#8B5CF6",
-                color: saved ? "#0A0A0A" : "#FFFFFF",
+                color: saved ? "#090713" : "#FFFFFF",
                 padding: "16px 28px",
                 borderRadius: "28px",
                 border: "none",
@@ -373,7 +373,7 @@ export default function SettingsPage() {
         <div
           className="mt-8"
           style={{
-            backgroundColor: "#141414",
+            backgroundColor: "#151224",
             border: "1px solid rgba(139, 92, 246, 0.1)",
             borderRadius: "16px",
             padding: "24px",
@@ -381,7 +381,7 @@ export default function SettingsPage() {
         >
           <h4
             className="font-body text-xs font-extrabold mb-4"
-            style={{ color: "#6B7280", letterSpacing: "0.2px" }}
+            style={{ color: "#A7A1B8", letterSpacing: "0.2px" }}
           >
             ACCOUNT
           </h4>
@@ -411,7 +411,7 @@ export default function SettingsPage() {
               <p className="font-body text-sm font-bold text-white">
                 {userProfile.displayName}
               </p>
-              <p className="font-body text-xs" style={{ color: "#6B7280" }}>
+              <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                 {userProfile.email}
               </p>
             </div>
@@ -422,7 +422,7 @@ export default function SettingsPage() {
         <div
           className="mt-8"
           style={{
-            backgroundColor: "#141414",
+            backgroundColor: "#151224",
             border: "1px solid rgba(139, 92, 246, 0.1)",
             borderRadius: "16px",
             padding: "24px",
@@ -430,11 +430,11 @@ export default function SettingsPage() {
         >
           <h4
             className="font-body text-xs font-extrabold mb-4"
-            style={{ color: "#6B7280", letterSpacing: "0.2px" }}
+            style={{ color: "#A7A1B8", letterSpacing: "0.2px" }}
           >
             YOUR QR CODE
           </h4>
-          <p className="font-body text-xs mb-4" style={{ color: "#6B7280" }}>
+          <p className="font-body text-xs mb-4" style={{ color: "#A7A1B8" }}>
             Share this QR code for people to send you anonymous messages
           </p>
           <div className="flex justify-center">
@@ -462,7 +462,7 @@ export default function SettingsPage() {
         <div
           className="mt-8 mb-10"
           style={{
-            backgroundColor: "#141414",
+            backgroundColor: "#151224",
             border: "1px solid rgba(239, 68, 68, 0.2)",
             borderRadius: "16px",
             padding: "24px",
@@ -474,7 +474,7 @@ export default function SettingsPage() {
           >
             DANGER ZONE
           </h4>
-          <p className="font-body text-xs mb-4" style={{ color: "#6B7280" }}>
+          <p className="font-body text-xs mb-4" style={{ color: "#A7A1B8" }}>
             Permanently delete your account and all messages. This cannot be undone.
           </p>
           {!deleteConfirm ? (

@@ -24,7 +24,7 @@ export default function LoginPage() {
     return (
       <div
         className="flex items-center justify-center min-h-screen"
-        style={{ backgroundColor: "#0A0A0A" }}
+        style={{ backgroundColor: "#090713" }}
       >
         <div
           className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin"
@@ -38,15 +38,15 @@ export default function LoginPage() {
 
   return (
     <div
-      className="flex items-center justify-center min-h-screen px-4"
-      style={{ backgroundColor: "#0A0A0A" }}
+      className="ink-auth-shell flex items-center justify-center px-4"
+      style={{ backgroundColor: "#090713" }}
     >
       <div className="w-full max-w-md">
         {/* Login Card */}
         <div
-          className="relative overflow-hidden"
+          className="ink-login-card relative overflow-hidden"
           style={{
-            backgroundColor: "#141414",
+            backgroundColor: "#151224",
             border: "1px solid rgba(139, 92, 246, 0.2)",
             borderRadius: "24px",
             padding: "48px 32px",
@@ -91,7 +91,7 @@ export default function LoginPage() {
           </h1>
           <p
             className="font-body text-center mb-10"
-            style={{ color: "#6B7280", fontSize: "15px", lineHeight: "22px" }}
+            style={{ color: "#A7A1B8", fontSize: "15px", lineHeight: "22px" }}
           >
             Sign in to see your anonymous messages
           </p>
@@ -103,7 +103,7 @@ export default function LoginPage() {
             className="w-full flex items-center justify-center gap-3 font-body text-sm font-bold cursor-pointer transition-all duration-200"
             style={{
               backgroundColor: "#FFFFFF",
-              color: "#0A0A0A",
+              color: "#090713",
               padding: "16px 28px",
               borderRadius: "28px",
               border: "none",
@@ -149,7 +149,7 @@ export default function LoginPage() {
               className="flex-1 h-px"
               style={{ backgroundColor: "rgba(139, 92, 246, 0.15)" }}
             />
-            <span className="font-body text-xs" style={{ color: "#6B7280" }}>
+            <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>
               Google sign-in only
             </span>
             <div
@@ -161,7 +161,7 @@ export default function LoginPage() {
           {/* Info */}
           <p
             className="font-body text-xs text-center leading-5"
-            style={{ color: "#6B7280" }}
+            style={{ color: "#A7A1B8" }}
           >
             By signing in, you agree to let people send you anonymous messages.
             Your identity is never shared with message senders.

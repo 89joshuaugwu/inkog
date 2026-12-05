@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ToastProvider";
@@ -66,7 +66,6 @@ export default function DashboardPage() {
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  const carouselRef = useRef<HTMLDivElement>(null);
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [messagesLoading, setMessagesLoading] = useState(true);
@@ -268,13 +267,6 @@ export default function DashboardPage() {
     return new Date(ts.seconds * 1000).toLocaleDateString("en-NG", { day: "numeric", month: "short" });
   }
 
-  function scrollCarousel(dir: number) {
-    const next = Math.max(0, Math.min(allTypes.length - 1, selectedTypeIdx + dir));
-    setSelectedTypeIdx(next);
-    const el = carouselRef.current?.children[next] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }
-
   function getMsgFontSize(content: string) {
     if (content.length > 200) return 13;
     if (content.length > 120) return 15;
@@ -284,7 +276,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
+      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#090713" }}>
         <div className="w-10 h-10 rounded-full border-2 animate-spin"
           style={{ borderColor: "#8B5CF6", borderTopColor: "transparent" }} />
       </div>
@@ -331,8 +323,8 @@ export default function DashboardPage() {
         .platform-btn:active { transform: scale(0.96); }
       `}</style>
 
-      <div className="min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
-        <div className="max-w-[800px] mx-auto px-4 sm:px-6 py-8">
+      <div className="ink-dashboard">
+        <div className="ink-dashboard-main">
 
           {/* ── Welcome ── */}
           <div className="mb-6">
@@ -340,7 +332,7 @@ export default function DashboardPage() {
               style={{ fontSize: "clamp(26px, 5vw, 36px)", letterSpacing: "-1px" }}>
               Hey, {userProfile.displayName?.split(" ")[0] || "there"} 👋
             </h1>
-            <p className="font-body text-sm" style={{ color: "#6B7280" }}>
+            <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
               Manage your links &amp; messages
             </p>
           </div>
@@ -352,10 +344,11 @@ export default function DashboardPage() {
           >
             <button
               onClick={() => switchTab("links")}
+              aria-pressed={activeTab === "links"}
               className="flex-1 font-body text-sm font-bold cursor-pointer transition-all duration-200 py-3 rounded-xl"
               style={{
                 backgroundColor: activeTab === "links" ? "rgba(139,92,246,0.2)" : "transparent",
-                color: activeTab === "links" ? "#A78BFA" : "rgba(255,255,255,0.35)",
+                color: activeTab === "links" ? "#C4B5FD" : "rgba(255,255,255,0.7)",
                 border: activeTab === "links" ? "1px solid rgba(139,92,246,0.4)" : "1px solid transparent",
                 boxShadow: activeTab === "links" ? "0 0 20px rgba(139,92,246,0.15)" : "none",
               }}
@@ -364,10 +357,11 @@ export default function DashboardPage() {
             </button>
             <button
               onClick={() => switchTab("messages")}
+              aria-pressed={activeTab === "messages"}
               className="flex-1 font-body text-sm font-bold cursor-pointer transition-all duration-200 py-3 rounded-xl relative"
               style={{
                 backgroundColor: activeTab === "messages" ? "rgba(139,92,246,0.2)" : "transparent",
-                color: activeTab === "messages" ? "#A78BFA" : "rgba(255,255,255,0.35)",
+                color: activeTab === "messages" ? "#C4B5FD" : "rgba(255,255,255,0.7)",
                 border: activeTab === "messages" ? "1px solid rgba(139,92,246,0.4)" : "1px solid transparent",
                 boxShadow: activeTab === "messages" ? "0 0 20px rgba(139,92,246,0.15)" : "none",
               }}
@@ -376,7 +370,7 @@ export default function DashboardPage() {
               {unreadCount > 0 && (
                 <span
                   className="absolute -top-2 -right-2 flex items-center justify-center font-body font-extrabold text-white animate-pulse"
-                  style={{ backgroundColor: "#EF4444", fontSize: 10, minWidth: 22, height: 22, borderRadius: "50%", border: "2px solid #0A0A0A" }}
+                  style={{ backgroundColor: "#EF4444", fontSize: 10, minWidth: 22, height: 22, borderRadius: "50%", border: "2px solid #090713" }}
                 >
                   {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
@@ -390,129 +384,26 @@ export default function DashboardPage() {
             {/* ══════════ LINKS TAB ══════════ */}
             {activeTab === "links" && (
               <div>
-                {/* Carousel */}
-                <div className="relative mb-4">
-                  <button
-                    onClick={() => scrollCarousel(-1)}
-                    disabled={selectedTypeIdx === 0}
-                    className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-5 z-10 items-center justify-center cursor-pointer transition-all duration-200"
-                    style={{
-                      width: 36, height: 36, borderRadius: "50%",
-                      backgroundColor: selectedTypeIdx === 0 ? "rgba(255,255,255,0.04)" : "rgba(139,92,246,0.2)",
-                      border: "1px solid rgba(139,92,246,0.3)",
-                      color: selectedTypeIdx === 0 ? "rgba(255,255,255,0.2)" : "#FFFFFF",
-                      fontSize: 16,
-                    }}
-                    aria-label="Previous"
-                  >←</button>
-                  <button
-                    onClick={() => scrollCarousel(1)}
-                    disabled={selectedTypeIdx === allTypes.length - 1}
-                    className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-5 z-10 items-center justify-center cursor-pointer transition-all duration-200"
-                    style={{
-                      width: 36, height: 36, borderRadius: "50%",
-                      backgroundColor: selectedTypeIdx === allTypes.length - 1 ? "rgba(255,255,255,0.04)" : "rgba(139,92,246,0.2)",
-                      border: "1px solid rgba(139,92,246,0.3)",
-                      color: selectedTypeIdx === allTypes.length - 1 ? "rgba(255,255,255,0.2)" : "#FFFFFF",
-                      fontSize: 16,
-                    }}
-                    aria-label="Next"
-                  >→</button>
-
-                  <div
-                    ref={carouselRef}
-                    className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-3"
-                    onScroll={(e) => {
-                      const el = e.currentTarget;
-                      const cardWidth = (el.children[0] as HTMLElement)?.clientWidth || 200;
-                      const idx = Math.round(el.scrollLeft / (cardWidth + 12));
-                      if (idx !== selectedTypeIdx && idx >= 0 && idx < allTypes.length)
-                        setSelectedTypeIdx(idx);
-                    }}
-                  >
-                    {allTypes.map((t, i) => {
-                      const isFocused = i === selectedTypeIdx;
-                      return (
-                        <div
-                          key={t.key}
-                          onClick={() => {
-                            setSelectedTypeIdx(i);
-                            const el = carouselRef.current?.children[i] as HTMLElement | undefined;
-                            el?.scrollIntoView({ behavior: "smooth", inline: "center" });
-                          }}
-                          className="snap-center shrink-0 cursor-pointer"
-                          style={{
-                            width: isFocused ? "min(260px, 72vw)" : "min(180px, 48vw)",
-                            opacity: isFocused ? 1 : 0.4,
-                            transform: isFocused ? "scale(1)" : "scale(0.88)",
-                            filter: isFocused ? "none" : "blur(1.5px)",
-                            transition: "all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                          }}
-                        >
-                          <div
-                            className="relative overflow-hidden"
-                            style={{
-                              background: isFocused
-                                ? `linear-gradient(135deg, ${t.badgeColor}, rgba(10,10,10,0.85))`
-                                : "#141414",
-                              border: `2px solid ${isFocused ? t.badgeBorder : "rgba(255,255,255,0.05)"}`,
-                              borderRadius: "20px",
-                              padding: "24px 20px",
-                              minHeight: isFocused ? 180 : 130,
-                              boxShadow: isFocused ? `0 0 40px ${t.badgeColor}60` : "none",
-                              transition: "all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                            }}
-                          >
-                            {isFocused && (
-                              <div className="absolute top-0 left-0 right-0 h-0.5"
-                                style={{ background: `linear-gradient(90deg, ${t.badgeBorder}, transparent)` }} />
-                            )}
-                            <div style={{ fontSize: isFocused ? 40 : 26, transition: "font-size 0.3s ease" }} className="mb-3">
-                              {t.emoji}
-                            </div>
-                            <p className="font-display font-bold text-white"
-                              style={{ fontSize: isFocused ? 17 : 13, letterSpacing: "-0.5px" }}>
-                              {t.badgeLabel}
-                            </p>
-                            {isFocused && (
-                              <p className="font-body text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
-                                {t.prompt}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
+                <div className="mb-4 flex items-end justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-white">Pick your vibe</h2>
+                    <p className="font-body text-sm mt-1" style={{color: "var(--ink-subtle)"}}>Choose a message format to create and share your link.</p>
                   </div>
-
-                  {/* Dot indicators */}
-                  <div className="flex justify-center gap-1.5 mt-2">
-                    {allTypes.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          setSelectedTypeIdx(i);
-                          const el = carouselRef.current?.children[i] as HTMLElement | undefined;
-                          el?.scrollIntoView({ behavior: "smooth", inline: "center" });
-                        }}
-                        style={{
-                          width: i === selectedTypeIdx ? 20 : 6,
-                          height: 6,
-                          borderRadius: 3,
-                          backgroundColor: i === selectedTypeIdx ? "#8B5CF6" : "rgba(255,255,255,0.15)",
-                          border: "none",
-                          cursor: "pointer",
-                          transition: "all 0.3s ease",
-                          padding: 0,
-                        }}
-                      />
-                    ))}
-                  </div>
+                  <span className="hidden sm:block text-xs shrink-0" style={{color: "var(--ink-subtle)"}}>{allTypes.length} formats</span>
+                </div>
+                <div className="ink-type-picker" role="group" aria-label="Choose a message format">
+                  {allTypes.map((type, index) => (
+                    <button key={type.key} type="button" className="ink-type" aria-pressed={selectedTypeIdx === index}
+                      onClick={() => { setSelectedTypeIdx(index); setCopied(false); }}>
+                      <span className="ink-type-emoji" aria-hidden="true">{type.emoji}</span>
+                      <span>{type.title}</span>
+                    </button>
+                  ))}
                 </div>
 
                 {/* ── Share card ── */}
                 <div
-                  className="mb-6"
+                  className="ink-dashboard-share mb-6"
                   style={{
                     background: `linear-gradient(135deg, ${selectedType.badgeColor}, rgba(10,10,10,0.6))`,
                     border: `1px solid ${selectedType.badgeBorder}`,
@@ -529,21 +420,21 @@ export default function DashboardPage() {
                         style={{ fontSize: 17, letterSpacing: "-0.5px" }}>
                         {selectedType.badgeLabel} Link
                       </h3>
-                      <p className="font-body text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+                      <p className="font-body text-xs" style={{ color: "rgba(255,255,255,0.72)" }}>
                         {selectedType.prompt}
                       </p>
                     </div>
                   </div>
 
                   {/* Row 1: Copy + Share as card */}
-                  <div className="flex gap-2 mb-3">
+                  <div className="ink-share-actions mb-3">
                     <button
                       onClick={handleCopyLink}
                       className="font-body text-sm font-bold cursor-pointer transition-all duration-200"
                       style={{
                         flex: "1 1 0",
                         backgroundColor: copied ? "#84CC16" : "rgba(255,255,255,0.1)",
-                        color: copied ? "#0A0A0A" : "#FFFFFF",
+                        color: copied ? "#090713" : "#FFFFFF",
                         padding: "13px 16px",
                         borderRadius: "14px",
                         border: `1px solid ${copied ? "transparent" : "rgba(255,255,255,0.14)"}`,
@@ -560,7 +451,7 @@ export default function DashboardPage() {
                       className="font-body text-sm font-bold cursor-pointer transition-all duration-200 disabled:opacity-60 flex items-center justify-center gap-2"
                       style={{
                         flex: "1 1 0",
-                        backgroundColor: sharingCard ? "rgba(139,92,246,0.25)" : "#8B5CF6",
+                        backgroundColor: sharingCard ? "rgba(139,92,246,0.25)" : "#7035D6",
                         color: "#FFFFFF",
                         padding: "13px 16px",
                         borderRadius: "14px",
@@ -585,14 +476,14 @@ export default function DashboardPage() {
                   {/* Divider */}
                   <div className="flex items-center gap-3 mb-3">
                     <div className="flex-1" style={{ height: 1, backgroundColor: "rgba(255,255,255,0.08)" }} />
-                    <span className="font-body text-xs" style={{ color: "rgba(255,255,255,0.3)", flexShrink: 0 }}>
+                    <span className="font-body text-xs" style={{ color: "rgba(255,255,255,0.62)", flexShrink: 0 }}>
                       or share link directly
                     </span>
                     <div className="flex-1" style={{ height: 1, backgroundColor: "rgba(255,255,255,0.08)" }} />
                   </div>
 
                   {/* Row 2: Platform buttons */}
-                  <div className="flex gap-2">
+                  <div className="ink-share-platforms">
                     {/* WhatsApp */}
                     <button
                       onClick={() => handleShareTo("whatsapp")}
@@ -607,6 +498,7 @@ export default function DashboardPage() {
                         minHeight: 44,
                       }}
                       title="Share on WhatsApp"
+                      aria-label="Share on WhatsApp"
                     >
                       <WhatsAppIcon />
                       <span className="hidden sm:inline">WhatsApp</span>
@@ -626,6 +518,7 @@ export default function DashboardPage() {
                         minHeight: 44,
                       }}
                       title="Share on Facebook"
+                      aria-label="Share on Facebook"
                     >
                       <FacebookIcon />
                       <span className="hidden sm:inline">Facebook</span>
@@ -645,6 +538,7 @@ export default function DashboardPage() {
                         minHeight: 44,
                       }}
                       title="Share on Snapchat"
+                      aria-label="Share on Snapchat"
                     >
                       <SnapchatIcon />
                       <span className="hidden sm:inline">Snapchat</span>
@@ -666,6 +560,7 @@ export default function DashboardPage() {
                         flexShrink: 0,
                       }}
                       title="More sharing options"
+                      aria-label="More sharing options"
                     >
                       <ShareIcon />
                       <span className="hidden sm:inline">More</span>
@@ -680,17 +575,18 @@ export default function DashboardPage() {
               <div>
                 {messages.length > 3 && (
                   <div className="relative mb-6">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm" style={{ color: "#6B7280" }}>
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm" style={{ color: "#A7A1B8" }}>
                       🔍
                     </span>
                     <input
                       type="text"
+                      aria-label="Search messages"
                       placeholder="Search messages..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full font-body text-sm outline-none"
                       style={{
-                        backgroundColor: "#141414", color: "#FFFFFF",
+                        backgroundColor: "#151224", color: "#FFFFFF",
                         padding: "12px 18px 12px 42px", borderRadius: "12px",
                         border: "1px solid rgba(139,92,246,0.2)",
                       }}
@@ -705,26 +601,26 @@ export default function DashboardPage() {
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="text-center py-20"
-                    style={{ backgroundColor: "#141414", borderRadius: "20px", border: "1px solid rgba(139,92,246,0.15)" }}>
+                    style={{ backgroundColor: "#151224", borderRadius: "20px", border: "1px solid rgba(139,92,246,0.15)" }}>
                     <div className="mb-4" style={{ fontSize: 64, opacity: 0.5 }}>👻</div>
                     <h3 className="font-display font-bold text-white mb-2" style={{ fontSize: 22 }}>
                       No messages yet
                     </h3>
-                    <p className="font-body text-sm mb-6" style={{ color: "#6B7280" }}>
+                    <p className="font-body text-sm mb-6" style={{ color: "#A7A1B8" }}>
                       Share your link to start receiving messages
                     </p>
                     <button
                       onClick={() => switchTab("links")}
                       className="font-body text-sm font-bold cursor-pointer"
-                      style={{ backgroundColor: "#8B5CF6", color: "#FFFFFF", padding: "14px 28px", borderRadius: "28px", border: "none" }}
+                      style={{ backgroundColor: "#7035D6", color: "#FFFFFF", padding: "14px 28px", borderRadius: "28px", border: "none" }}
                     >
                       Go to My Links
                     </button>
                   </div>
                 ) : filtered.length === 0 ? (
                   <div className="text-center py-16"
-                    style={{ backgroundColor: "#141414", borderRadius: "20px", border: "1px solid rgba(139,92,246,0.15)" }}>
-                    <p className="font-body text-sm" style={{ color: "#6B7280" }}>
+                    style={{ backgroundColor: "#151224", borderRadius: "20px", border: "1px solid rgba(139,92,246,0.15)" }}>
+                    <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
                       No messages matching &quot;{searchQuery}&quot;
                     </p>
                   </div>
@@ -762,7 +658,7 @@ export default function DashboardPage() {
                                 from {msg.senderName}
                               </span>
                             )}
-                            <span className="font-body ml-auto" style={{ color: "#6B7280", fontSize: 10 }}>
+                            <span className="font-body ml-auto" style={{ color: "#A7A1B8", fontSize: 10 }}>
                               {formatTime(msg.createdAt)}
                             </span>
                           </div>
@@ -781,14 +677,14 @@ export default function DashboardPage() {
                               onClick={(e) => { e.stopPropagation(); handleDeleteMessage(msg.id); }}
                               disabled={deletingId === msg.id}
                               className="font-body text-xs font-bold cursor-pointer transition-all duration-150"
-                              style={{ color: "#6B7280", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)", borderRadius: 8, padding: "4px 12px" }}
+                              style={{ color: "#A7A1B8", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)", borderRadius: 8, padding: "4px 12px" }}
                               onMouseEnter={(e) => {
                                 (e.currentTarget as HTMLButtonElement).style.backgroundColor = "rgba(239,68,68,0.15)";
                                 (e.currentTarget as HTMLButtonElement).style.color = "#EF4444";
                               }}
                               onMouseLeave={(e) => {
                                 (e.currentTarget as HTMLButtonElement).style.backgroundColor = "rgba(239,68,68,0.06)";
-                                (e.currentTarget as HTMLButtonElement).style.color = "#6B7280";
+                                (e.currentTarget as HTMLButtonElement).style.color = "#A7A1B8";
                               }}
                             >
                               {deletingId === msg.id ? "Deleting..." : "Delete"}
@@ -824,7 +720,7 @@ export default function DashboardPage() {
             onClick={() => { setPreviewMsg(null); setReactingId(null); }}
           >
             <div
-              className="w-full max-w-md"
+              className="ink-message-preview w-full max-w-md"
               onClick={(e) => e.stopPropagation()}
               style={{ animation: "modalIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)" }}
             >
@@ -868,7 +764,7 @@ export default function DashboardPage() {
                 )}
                 <div className="mb-4" style={{ height: 1, background: "linear-gradient(90deg, transparent, rgba(139,92,246,0.3), transparent)" }} />
                 <div className="flex items-center justify-between">
-                  <span className="font-body text-xs" style={{ color: "#6B7280" }}>{formatTime(previewMsg.createdAt)}</span>
+                  <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>{formatTime(previewMsg.createdAt)}</span>
                   <span className="font-body text-xs font-bold" style={{ color: "#A78BFA" }}>@{userProfile.username}</span>
                 </div>
               </div>
@@ -878,7 +774,7 @@ export default function DashboardPage() {
                   onClick={() => handleShareAsImage(previewMsg)}
                   disabled={sharingId === previewMsg.id}
                   className="flex-1 font-body text-sm font-bold cursor-pointer transition-all duration-200"
-                  style={{ backgroundColor: "#8B5CF6", color: "#FFFFFF", padding: "14px", borderRadius: 14, border: "none", boxShadow: "0 0 20px rgba(139,92,246,0.3)" }}
+                  style={{ backgroundColor: "#7035D6", color: "#FFFFFF", padding: "14px", borderRadius: 14, border: "none", boxShadow: "0 0 20px rgba(139,92,246,0.3)" }}
                 >
                   {sharingId === previewMsg.id ? "Sharing..." : "Share"}
                 </button>
@@ -918,7 +814,7 @@ export default function DashboardPage() {
 
               <p
                 className="text-center font-body text-xs mt-3 cursor-pointer"
-                style={{ color: "rgba(255,255,255,0.2)" }}
+                style={{ color: "rgba(255,255,255,0.62)" }}
                 onClick={() => { setPreviewMsg(null); setReactingId(null); }}
               >
                 Tap outside to close

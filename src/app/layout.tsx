@@ -8,14 +8,14 @@ import InstallPrompt from "@/components/InstallPrompt";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
+  variable: "--ink-font-display",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-body",
+  variable: "--ink-font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",

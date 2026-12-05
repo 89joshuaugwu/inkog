@@ -99,7 +99,7 @@ export default function OnboardingPage() {
     return (
       <div
         className="flex items-center justify-center min-h-screen"
-        style={{ backgroundColor: "#0A0A0A" }}
+        style={{ backgroundColor: "#090713" }}
       >
         <div
           className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin"
@@ -121,7 +121,7 @@ export default function OnboardingPage() {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-4 py-10"
-      style={{ backgroundColor: "#0A0A0A" }}
+      style={{ backgroundColor: "#090713" }}
     >
       <div className="w-full max-w-lg">
         {/* Header */}
@@ -150,7 +150,7 @@ export default function OnboardingPage() {
           >
             Set up your profile
           </h1>
-          <p className="font-body text-sm" style={{ color: "#6B7280" }}>
+          <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
             Step {step} of 2 — {step === 1 ? "Choose your identity" : "Personalize"}
           </p>
 
@@ -177,7 +177,7 @@ export default function OnboardingPage() {
         <div
           className="relative overflow-hidden"
           style={{
-            backgroundColor: "#141414",
+            backgroundColor: "#151224",
             border: "1px solid rgba(139, 92, 246, 0.2)",
             borderRadius: "24px",
             padding: "36px 28px",
@@ -205,7 +205,7 @@ export default function OnboardingPage() {
                 <div className="relative">
                   <span
                     className="absolute left-4 top-1/2 -translate-y-1/2 font-body text-sm"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "#A7A1B8" }}
                   >
                     @
                   </span>
@@ -217,7 +217,7 @@ export default function OnboardingPage() {
                     placeholder="yourname"
                     className="w-full font-body outline-none transition-all duration-200"
                     style={{
-                      backgroundColor: "#0A0A0A",
+                      backgroundColor: "#090713",
                       color: "#FFFFFF",
                       fontSize: "14px",
                       fontWeight: 500,
@@ -275,7 +275,7 @@ export default function OnboardingPage() {
                         ? "#EF4444"
                         : usernameStatus === "invalid"
                         ? "#EF4444"
-                        : "#6B7280",
+                        : "#A7A1B8",
                   }}
                 >
                   {usernameStatus === "idle" && "3-20 characters. Letters, numbers, underscores only."}
@@ -302,7 +302,7 @@ export default function OnboardingPage() {
                   maxLength={50}
                   className="w-full font-body outline-none transition-all duration-200"
                   style={{
-                    backgroundColor: "#0A0A0A",
+                    backgroundColor: "#090713",
                     color: "#FFFFFF",
                     fontSize: "14px",
                     fontWeight: 400,
@@ -360,7 +360,7 @@ export default function OnboardingPage() {
                   rows={3}
                   className="w-full font-body outline-none resize-y transition-all duration-200"
                   style={{
-                    backgroundColor: "#0A0A0A",
+                    backgroundColor: "#090713",
                     color: "#FFFFFF",
                     fontSize: "14px",
                     fontWeight: 400,
@@ -379,7 +379,7 @@ export default function OnboardingPage() {
                     e.currentTarget.style.boxShadow = "none";
                   }}
                 />
-                <p className="font-body text-xs mt-1 text-right" style={{ color: "#6B7280" }}>
+                <p className="font-body text-xs mt-1 text-right" style={{ color: "#A7A1B8" }}>
                   {bio.length}/200
                 </p>
               </div>
@@ -400,7 +400,7 @@ export default function OnboardingPage() {
                   maxLength={100}
                   className="w-full font-body outline-none transition-all duration-200"
                   style={{
-                    backgroundColor: "#0A0A0A",
+                    backgroundColor: "#090713",
                     color: "#FFFFFF",
                     fontSize: "14px",
                     fontWeight: 400,
@@ -432,7 +432,7 @@ export default function OnboardingPage() {
                           prompt === s
                             ? "rgba(139, 92, 246, 0.2)"
                             : "rgba(139, 92, 246, 0.08)",
-                        color: prompt === s ? "#A78BFA" : "#6B7280",
+                        color: prompt === s ? "#A78BFA" : "#A7A1B8",
                         border: `1px solid ${
                           prompt === s
                             ? "rgba(139, 92, 246, 0.4)"
@@ -499,7 +499,7 @@ export default function OnboardingPage() {
             className="mt-6 text-center transition-all duration-300"
             style={{ opacity: 0, animation: "fade-in-up 0.4s ease-out forwards" }}
           >
-            <p className="font-body text-xs mb-1" style={{ color: "#6B7280" }}>
+            <p className="font-body text-xs mb-1" style={{ color: "#A7A1B8" }}>
               Your Inkognito link will be:
             </p>
             <p className="font-body text-sm font-bold" style={{ color: "#A78BFA" }}>

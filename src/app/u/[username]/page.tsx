@@ -130,7 +130,7 @@ export default function ProfilePage() {
 
   if (profileLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
+      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#090713" }}>
         <div className="w-10 h-10 rounded-full border-2 animate-spin"
           style={{ borderColor: "#8B5CF6", borderTopColor: "transparent" }} />
       </div>
@@ -140,13 +140,13 @@ export default function ProfilePage() {
   if (notFound) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen px-6 text-center"
-        style={{ backgroundColor: "#0A0A0A" }}>
+        style={{ backgroundColor: "#090713" }}>
         <div style={{ fontSize: 80, opacity: 0.4, marginBottom: 24 }}>👻</div>
         <h1 className="font-display font-bold text-white mb-3"
           style={{ fontSize: "clamp(24px,5vw,36px)", letterSpacing: "-1px" }}>
           Profile not found
         </h1>
-        <p className="font-body text-sm mb-8" style={{ color: "#6B7280" }}>
+        <p className="font-body text-sm mb-8" style={{ color: "#A7A1B8" }}>
           This Inkognito profile doesn&apos;t exist
         </p>
         <Link href="/"
@@ -173,7 +173,7 @@ export default function ProfilePage() {
           }
         `}</style>
         <div className="flex flex-col items-center justify-center min-h-screen px-6 text-center"
-          style={{ backgroundColor: "#0A0A0A" }}>
+          style={{ backgroundColor: "#090713" }}>
           <div style={{ animation: "popIn 0.5s cubic-bezier(0.34,1.56,0.64,1)", fontSize: 80, marginBottom: 24 }}>
             🎉
           </div>
@@ -181,7 +181,7 @@ export default function ProfilePage() {
             style={{ fontSize: "clamp(22px,5vw,32px)", letterSpacing: "-1px" }}>
             Sent anonymously!
           </h1>
-          <p className="font-body text-sm mb-8" style={{ color: "#6B7280", maxWidth: 280 }}>
+          <p className="font-body text-sm mb-8" style={{ color: "#A7A1B8", maxWidth: 280 }}>
             {profile?.displayName?.split(" ")[0]} will never know it was you 👻
           </p>
           <div className="flex flex-col gap-3 w-full" style={{ maxWidth: 320 }}>
@@ -223,7 +223,7 @@ export default function ProfilePage() {
         .send-btn:active:not(:disabled) { transform: scale(0.98); }
       `}</style>
 
-      <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#0A0A0A" }}>
+      <div className="ink-compose flex flex-col">
         {/* Ambient glow */}
         <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
           <div style={{
@@ -233,8 +233,8 @@ export default function ProfilePage() {
           }} />
         </div>
 
-        <div className="relative z-10 flex-1 flex items-center justify-center px-4 py-12 page-fade">
-          <div className="w-full" style={{ maxWidth: 460 }}>
+        <div className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12 page-fade">
+          <div className="ink-compose-body">
 
             {/* Profile header */}
             <div className="text-center mb-8">
@@ -256,7 +256,7 @@ export default function ProfilePage() {
                 )}
                 {/* Ghost badge */}
                 <div className="ghost-float absolute -bottom-2 -right-2 flex items-center justify-center"
-                  style={{ width: 28, height: 28, borderRadius: "50%", backgroundColor: "#0A0A0A", border: "2px solid rgba(139,92,246,0.4)", fontSize: 14 }}>
+                  style={{ width: 28, height: 28, borderRadius: "50%", backgroundColor: "#090713", border: "2px solid rgba(139,92,246,0.4)", fontSize: 14 }}>
                   👻
                 </div>
               </div>
@@ -285,9 +285,9 @@ export default function ProfilePage() {
             </div>
 
             {/* Form card */}
-            <form onSubmit={handleSend}>
-              <div style={{
-                backgroundColor: "#111111",
+            <form onSubmit={handleSend} aria-label="Send a message">
+              <div className="ink-compose-panel" style={{
+                backgroundColor: "#151224",
                 border: `1px solid ${focused ? "rgba(139,92,246,0.5)" : "rgba(139,92,246,0.15)"}`,
                 borderRadius: 24,
                 padding: "24px",
@@ -302,6 +302,7 @@ export default function ProfilePage() {
                 {/* Textarea */}
                 <div className="relative">
                   <textarea
+                    aria-label="Your message"
                     value={message}
                     onChange={(e) => e.target.value.length <= MAX_CHARS && setMessage(e.target.value)}
                     onFocus={() => setFocused(true)}
@@ -310,7 +311,7 @@ export default function ProfilePage() {
                     rows={4}
                     className="w-full font-body text-sm outline-none resize-none"
                     style={{
-                      backgroundColor: "#0A0A0A",
+                      backgroundColor: "#090713",
                       color: "#FFFFFF",
                       fontSize: 15,
                       fontWeight: 400,
@@ -344,17 +345,20 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Sender name toggle */}
-                <div className="flex items-center gap-3 mt-3 px-3 py-3 rounded-xl"
+                <div className="ink-sender-row flex items-center gap-3 mt-3 px-3 py-3 rounded-xl"
                   style={{ backgroundColor: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                   <button
                     type="button"
                     onClick={() => setShowName(!showName)}
+                    aria-label="Include your name"
+                    role="switch"
+                    aria-checked={showName}
                     className="relative cursor-pointer flex-shrink-0"
                     style={{ width: 40, height: 22, borderRadius: 11, backgroundColor: showName ? "#8B5CF6" : "rgba(255,255,255,0.1)", border: "none", transition: "background 0.25s" }}>
                     <span className="absolute top-1 rounded-full bg-white transition-all duration-200"
                       style={{ width: 18, height: 18, left: showName ? 20 : 2 }} />
                   </button>
-                  <span className="font-body text-xs" style={{ color: showName ? "rgba(255,255,255,0.7)" : "#6B7280" }}>
+                  <span className="font-body text-xs" style={{ color: showName ? "rgba(255,255,255,0.7)" : "#A7A1B8" }}>
                     {showName ? "✍️ Sending as" : "👻 Sending anonymously"}
                   </span>
                   {showName && (
@@ -362,6 +366,7 @@ export default function ProfilePage() {
                       type="text"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
+                      aria-label="Your name"
                       placeholder="Your name"
                       maxLength={30}
                       className="flex-1 font-body text-xs outline-none"
@@ -395,7 +400,7 @@ export default function ProfilePage() {
                 ) : cooldown ? "Wait a moment..." : "Send anonymously 👻"}
               </button>
 
-              <p className="font-body text-xs text-center mt-4" style={{ color: "rgba(255,255,255,0.2)" }}>
+              <p className="font-body text-xs text-center mt-4" style={{ color: "rgba(255,255,255,0.62)" }}>
                 🔒 Completely anonymous. No sender info stored.
               </p>
             </form>
