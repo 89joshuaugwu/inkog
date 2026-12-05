@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ToastProvider";
@@ -80,9 +80,23 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<"links" | "messages">("links");
   const [selectedTypeIdx, setSelectedTypeIdx] = useState(0);
   const [previewMsg, setPreviewMsg] = useState<Message | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const previewOpen = !!previewMsg;
   const [tabAnimating, setTabAnimating] = useState(false);
 
   const allTypes = getAvailableTypes();
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    previewRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, [previewOpen]);
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
@@ -123,21 +137,28 @@ export default function DashboardPage() {
   }
 
   // ── Get current link ────────────────────────────────────────
-  function getCurrentLink() {
+  function getCurrentPath() {
     if (!userProfile) return "";
     const type = allTypes[selectedTypeIdx];
-    return type.key === "general"
-      ? `${window.location.origin}/u/${userProfile.username}`
-      : `${window.location.origin}/u/${userProfile.username}/${type.key}`;
+    const path = `/u/${userProfile.username}`;
+    return type.key === "general" ? path : `${path}/${type.key}`;
+  }
+
+  function getCurrentLink() {
+    return `${window.location.origin}${getCurrentPath()}`;
   }
 
   // ── Copy link ────────────────────────────────────────────────
-  function handleCopyLink() {
+  async function handleCopyLink() {
     if (!userProfile) return;
-    navigator.clipboard.writeText(getCurrentLink());
-    setCopied(true);
-    toast("Link copied!", "success");
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(getCurrentLink());
+      setCopied(true);
+      toast("Link copied!", "success");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast("Could not copy the link. Open Preview and copy the address instead.", "error");
+    }
   }
 
   // ── Share to platform ─────────────────────────────────────────
@@ -163,8 +184,12 @@ export default function DashboardPage() {
           // User cancelled — not an error
         }
       } else {
-        navigator.clipboard.writeText(link);
-        toast("Link copied! Open Snapchat and paste it 👻", "success");
+        try {
+          await navigator.clipboard.writeText(link);
+          toast("Link copied! Open Snapchat and paste it 👻", "success");
+        } catch {
+          toast("Could not copy the link. Open Preview and copy the address instead.", "error");
+        }
       }
     }
   }
@@ -391,6 +416,7 @@ export default function DashboardPage() {
                   </div>
                   <span className="hidden sm:block text-xs shrink-0" style={{color: "var(--ink-subtle)"}}>{allTypes.length} formats</span>
                 </div>
+                <div className="ink-dashboard-link-layout">
                 <div className="ink-type-picker" role="group" aria-label="Choose a message format">
                   {allTypes.map((type, index) => (
                     <button key={type.key} type="button" className="ink-type" aria-pressed={selectedTypeIdx === index}
@@ -426,6 +452,10 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
+                  <div className="ink-link-preview">
+                    <span>{getCurrentPath()}</span>
+                    <a href={getCurrentPath()} target="_blank" rel="noopener noreferrer" aria-label="Preview your selected public message link">Preview ↗</a>
+                  </div>
                   {/* Row 1: Copy + Share as card */}
                   <div className="ink-share-actions mb-3">
                     <button
@@ -490,7 +520,7 @@ export default function DashboardPage() {
                       className="platform-btn flex-1 font-body font-bold cursor-pointer flex items-center justify-center gap-1.5"
                       style={{
                         backgroundColor: "#25D366",
-                        color: "#FFFFFF",
+                        color: "#07190E",
                         padding: "11px 8px",
                         borderRadius: 12,
                         border: "none",
@@ -509,7 +539,7 @@ export default function DashboardPage() {
                       onClick={() => handleShareTo("facebook")}
                       className="platform-btn flex-1 font-body font-bold cursor-pointer flex items-center justify-center gap-1.5"
                       style={{
-                        backgroundColor: "#1877F2",
+                        backgroundColor: "#125FCA",
                         color: "#FFFFFF",
                         padding: "11px 8px",
                         borderRadius: 12,
@@ -566,6 +596,7 @@ export default function DashboardPage() {
                       <span className="hidden sm:inline">More</span>
                     </button>
                   </div>
+                </div>
                 </div>
               </div>
             )}
@@ -631,7 +662,7 @@ export default function DashboardPage() {
                       return (
                         <div
                           key={msg.id}
-                          className="cursor-pointer transition-all duration-200"
+                          className="ink-message-card cursor-pointer transition-all duration-200"
                           style={{
                             background: "linear-gradient(135deg, rgba(124,58,237,0.08), rgba(6,182,212,0.06))",
                             border: "1px solid rgba(139,92,246,0.18)",
@@ -669,9 +700,9 @@ export default function DashboardPage() {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               {msg.reaction && <span style={{ fontSize: 16 }}>{msg.reaction}</span>}
-                              <span className="font-body text-xs" style={{ color: "rgba(139,92,246,0.6)" }}>
-                                Tap to view
-                              </span>
+                              <button type="button" className="ink-message-open font-body text-xs font-bold" onClick={(e) => { e.stopPropagation(); setPreviewMsg(msg); }}>
+                                View message →
+                              </button>
                             </div>
                             <button
                               onClick={(e) => { e.stopPropagation(); handleDeleteMessage(msg.id); }}
@@ -715,12 +746,28 @@ export default function DashboardPage() {
         {/* ══════════ MESSAGE PREVIEW MODAL ══════════ */}
         {previewMsg && (
           <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0"
+            className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0"
             style={{ backgroundColor: "rgba(0,0,0,0.8)", backdropFilter: "blur(10px)", animation: "backdropIn 0.2s ease-out" }}
             onClick={() => { setPreviewMsg(null); setReactingId(null); }}
           >
             <div
+              ref={previewRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Message preview"
+              tabIndex={-1}
               className="ink-message-preview w-full max-w-md"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") { e.stopPropagation(); setPreviewMsg(null); setReactingId(null); }
+                if (e.key === "Tab") {
+                  const controls = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]"));
+                  const first = controls[0];
+                  const last = controls[controls.length - 1];
+                  if (!first || !last) { e.preventDefault(); return; }
+                  if (e.shiftKey && (document.activeElement === first || document.activeElement === e.currentTarget)) { e.preventDefault(); last.focus(); }
+                  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                }
+              }}
               onClick={(e) => e.stopPropagation()}
               style={{ animation: "modalIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)" }}
             >
@@ -797,11 +844,14 @@ export default function DashboardPage() {
 
               {reactingId === previewMsg.id && (
                 <div
+                  data-reactions
                   className="flex justify-center gap-2 mt-2 py-3"
                   style={{ backgroundColor: "rgba(20,20,20,0.97)", borderRadius: 16, border: "1px solid rgba(139,92,246,0.2)", animation: "fadeSlideDown 0.2s ease-out" }}
                 >
                   {REACTIONS.map((r) => (
                     <button key={r}
+                      aria-label={`React ${r}`}
+                      aria-pressed={previewMsg.reaction === r}
                       onClick={() => handleReaction(previewMsg.id, r)}
                       className="cursor-pointer transition-transform duration-150 hover:scale-125"
                       style={{ fontSize: 28, background: "none", border: "none", padding: 6, opacity: previewMsg.reaction === r ? 1 : 0.55, transform: previewMsg.reaction === r ? "scale(1.2)" : "scale(1)" }}
@@ -812,13 +862,10 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              <p
-                className="text-center font-body text-xs mt-3 cursor-pointer"
-                style={{ color: "rgba(255,255,255,0.62)" }}
-                onClick={() => { setPreviewMsg(null); setReactingId(null); }}
-              >
-                Tap outside to close
-              </p>
+              <button type="button" className="ink-dialog-close font-body text-xs mt-3"
+                onClick={() => { setPreviewMsg(null); setReactingId(null); }}>
+                Close message
+              </button>
             </div>
           </div>
         )}
