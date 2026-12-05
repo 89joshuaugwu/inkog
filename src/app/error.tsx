@@ -16,8 +16,8 @@ export default function Error({
 
   return (
     <div
-      className="flex flex-col items-center justify-center min-h-screen px-4"
-      style={{ backgroundColor: "#0A0A0A" }}
+      className="flex flex-col items-center justify-center min-h-[calc(100svh-72px)] px-4"
+      style={{ backgroundColor: "#090713" }}
     >
       <div style={{ fontSize: "64px", opacity: 0.5, marginBottom: "24px" }}>
         ⚠️
@@ -30,7 +30,7 @@ export default function Error({
       </h1>
       <p
         className="font-body text-sm mb-8 text-center max-w-sm"
-        style={{ color: "#6B7280" }}
+        style={{ color: "#A7A1B8" }}
       >
         An unexpected error occurred. Don&apos;t worry, your messages are safe.
       </p>
@@ -39,7 +39,7 @@ export default function Error({
           onClick={reset}
           className="font-body text-sm font-bold cursor-pointer transition-all duration-200"
           style={{
-            backgroundColor: "#8B5CF6",
+            backgroundColor: "#7035D6",
             color: "#FFFFFF",
             padding: "14px 28px",
             borderRadius: "28px",

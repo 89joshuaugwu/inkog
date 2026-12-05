@@ -120,7 +120,7 @@ export default function OnboardingPage() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-4 py-10"
+      className="ink-auth-shell flex items-center justify-center px-4 py-10"
       style={{ backgroundColor: "#090713" }}
     >
       <div className="w-full max-w-lg">
@@ -160,7 +160,7 @@ export default function OnboardingPage() {
               className="h-1 rounded-full transition-all duration-300"
               style={{
                 width: "48px",
-                backgroundColor: "#8B5CF6",
+                backgroundColor: "#7035D6",
               }}
             />
             <div
@@ -175,7 +175,7 @@ export default function OnboardingPage() {
 
         {/* Card */}
         <div
-          className="relative overflow-hidden"
+          className="ink-login-card relative overflow-hidden"
           style={{
             backgroundColor: "#151224",
             border: "1px solid rgba(139, 92, 246, 0.2)",
@@ -196,7 +196,7 @@ export default function OnboardingPage() {
             <div className="space-y-6">
               {/* Username */}
               <div>
-                <label
+                <label htmlFor="username-input"
                   className="font-body text-xs font-extrabold block mb-2"
                   style={{ color: "#A78BFA", letterSpacing: "0.2px" }}
                 >
@@ -288,7 +288,7 @@ export default function OnboardingPage() {
 
               {/* Display Name */}
               <div>
-                <label
+                <label htmlFor="onboarding-display-name"
                   className="font-body text-xs font-extrabold block mb-2"
                   style={{ color: "#A78BFA", letterSpacing: "0.2px" }}
                 >
@@ -296,6 +296,7 @@ export default function OnboardingPage() {
                 </label>
                 <input
                   type="text"
+                  id="onboarding-display-name"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="How people will see you"
@@ -328,7 +329,7 @@ export default function OnboardingPage() {
                 disabled={usernameStatus !== "available" || !displayName.trim()}
                 className="w-full font-body text-sm font-bold cursor-pointer transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{
-                  backgroundColor: "#8B5CF6",
+                  backgroundColor: "#7035D6",
                   color: "#FFFFFF",
                   padding: "16px 28px",
                   borderRadius: "28px",
@@ -346,13 +347,14 @@ export default function OnboardingPage() {
             <div className="space-y-6">
               {/* Bio */}
               <div>
-                <label
+                <label htmlFor="onboarding-bio"
                   className="font-body text-xs font-extrabold block mb-2"
                   style={{ color: "#A78BFA", letterSpacing: "0.2px" }}
                 >
                   BIO (OPTIONAL)
                 </label>
                 <textarea
+                  id="onboarding-bio"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Tell the world about yourself..."
@@ -386,7 +388,7 @@ export default function OnboardingPage() {
 
               {/* Profile Prompt */}
               <div>
-                <label
+                <label htmlFor="onboarding-prompt"
                   className="font-body text-xs font-extrabold block mb-2"
                   style={{ color: "#A78BFA", letterSpacing: "0.2px" }}
                 >
@@ -394,6 +396,7 @@ export default function OnboardingPage() {
                 </label>
                 <input
                   type="text"
+                  id="onboarding-prompt"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="What do you want people to tell you?"
@@ -477,7 +480,7 @@ export default function OnboardingPage() {
                   disabled={saving}
                   className="flex-1 font-body text-sm font-bold cursor-pointer transition-all duration-200 disabled:opacity-50"
                   style={{
-                    backgroundColor: "#8B5CF6",
+                    backgroundColor: "#7035D6",
                     color: "#FFFFFF",
                     padding: "16px 28px",
                     borderRadius: "28px",

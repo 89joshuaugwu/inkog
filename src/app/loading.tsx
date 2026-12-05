@@ -1,8 +1,8 @@
 export default function Loading() {
   return (
     <div
-      className="flex items-center justify-center min-h-screen"
-      style={{ backgroundColor: "#0A0A0A" }}
+      className="flex items-center justify-center min-h-[calc(100svh-72px)]"
+      style={{ backgroundColor: "#090713" }}
     >
       <div
         className="w-10 h-10 rounded-full border-2 animate-spin"

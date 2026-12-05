@@ -359,7 +359,7 @@ export default function TypedMessagePage() {
                     style={{
                       backgroundColor: "#090713",
                       color: "#FFFFFF",
-                      fontSize: 15,
+                      fontSize: 16,
                       padding: "14px 16px",
                       borderRadius: 12,
                       border: `1px solid ${validationMsg && message.trim() ? "rgba(239,68,68,0.4)" : "rgba(255,255,255,0.06)"}`,
@@ -435,9 +435,9 @@ export default function TypedMessagePage() {
                     role="switch"
                     aria-checked={showName}
                     className="relative cursor-pointer flex-shrink-0"
-                    style={{ width: 40, height: 22, borderRadius: 11, backgroundColor: showName ? accentColor : "rgba(255,255,255,0.1)", border: "none", transition: "background 0.25s" }}>
-                    <span className="absolute top-1 rounded-full bg-white transition-all duration-200"
-                      style={{ width: 18, height: 18, left: showName ? 20 : 2 }} />
+                    style={{ width: 44, height: 24, borderRadius: 12, backgroundColor: showName ? accentColor : "rgba(255,255,255,0.1)", border: "none", transition: "background 0.25s" }}>
+                    <span className="absolute top-[3px] rounded-full bg-white transition-all duration-200"
+                      style={{ width: 18, height: 18, left: showName ? 23 : 3 }} />
                   </button>
                   <span className="font-body text-xs" style={{ color: showName ? "rgba(255,255,255,0.7)" : "#A7A1B8" }}>
                     {showName ? "✍️ Sending as" : "👻 Sending anonymously"}

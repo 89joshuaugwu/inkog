@@ -68,7 +68,7 @@ function ConfirmModal({
         className="w-full max-w-sm"
         onClick={e => e.stopPropagation()}
         style={{
-          backgroundColor: "#161616",
+          backgroundColor: "#191529",
           border: "1px solid rgba(239,68,68,0.35)",
           borderRadius: 20, padding: "28px 24px",
           boxShadow: "0 0 60px rgba(239,68,68,0.12)",
@@ -81,7 +81,7 @@ function ConfirmModal({
           {title}
         </h3>
         <p className="font-body text-sm text-center mb-6"
-          style={{ color: "#6B7280", lineHeight: "20px" }}>
+          style={{ color: "#A7A1B8", lineHeight: "20px" }}>
           {body}
         </p>
         <div className="flex gap-3">
@@ -161,7 +161,7 @@ function BarChart({ data }: { data: { label: string; value: number }[] }) {
 function TypeBreakdown({ data }: { data: { label: string; value: number; color: string }[] }) {
   const max = Math.max(...data.map(d => d.value), 1);
   if (data.length === 0) return (
-    <p className="font-body text-xs text-center py-4" style={{ color: "#6B7280" }}>No messages yet</p>
+    <p className="font-body text-xs text-center py-4" style={{ color: "#A7A1B8" }}>No messages yet</p>
   );
   return (
     <div className="flex flex-col gap-2">
@@ -449,7 +449,7 @@ export default function AdminPage() {
 
   if (authLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
+      <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#090713" }}>
         <div className="w-10 h-10 rounded-full border-2 animate-spin"
           style={{ borderColor: "#EF4444", borderTopColor: "transparent" }} />
       </div>
@@ -491,13 +491,13 @@ export default function AdminPage() {
         />
       )}
 
-      <div className="min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
+      <div className="ink-admin-shell min-h-screen" style={{ backgroundColor: "#090713" }}>
 
         {/* ── Navbar ── */}
         <nav
-          className="sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6 h-16 border-b"
+          className="ink-admin-nav sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6 border-b"
           style={{
-            backgroundColor: "rgba(10,10,10,0.94)",
+            backgroundColor: "rgba(9,7,19,0.96)",
             backdropFilter: "blur(16px)",
             borderBottomColor: "rgba(239,68,68,0.1)",
           }}
@@ -529,7 +529,7 @@ export default function AdminPage() {
               <span className="font-body text-xs text-white" style={{ fontWeight: 500 }}>
                 {adminUser.displayName || "Admin"}
               </span>
-              <span className="font-body text-[10px]" style={{ color: "#6B7280" }}>
+              <span className="font-body text-[10px]" style={{ color: "#A7A1B8" }}>
                 {adminUser.email}
               </span>
             </div>
@@ -556,16 +556,16 @@ export default function AdminPage() {
           </div>
         </nav>
 
-        <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-8">
+        <div className="ink-admin-main">
 
           {/* Page header */}
-          <div className="flex items-start justify-between mb-8 gap-4">
+          <div className="ink-admin-heading flex items-start justify-between mb-8 gap-4">
             <div>
               <h1 className="font-display font-bold text-white mb-1"
                 style={{ fontSize: "clamp(22px,4vw,30px)", letterSpacing: "-1px" }}>
                 Admin Dashboard
               </h1>
-              <p className="font-body text-xs" style={{ color: "#6B7280" }}>
+              <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                 {new Date().toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
               </p>
             </div>
@@ -590,7 +590,7 @@ export default function AdminPage() {
 
           {/* ── Tabs ── */}
           <div
-            className="flex gap-1.5 mb-8 p-1 rounded-2xl overflow-x-auto scrollbar-hide"
+            className="ink-admin-tabs flex gap-1.5 mb-8 p-1 rounded-2xl overflow-x-auto"
             style={{
               backgroundColor: "rgba(255,255,255,0.03)",
               border: "1px solid rgba(255,255,255,0.06)",
@@ -600,10 +600,11 @@ export default function AdminPage() {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
+                aria-pressed={activeTab === tab.key}
                 className="flex items-center gap-2 font-body text-sm font-bold cursor-pointer transition-all duration-200 whitespace-nowrap rounded-xl"
                 style={{
                   backgroundColor: activeTab === tab.key ? "rgba(239,68,68,0.14)" : "transparent",
-                  color: activeTab === tab.key ? "#EF4444" : "rgba(255,255,255,0.35)",
+                  color: activeTab === tab.key ? "#fda4af" : "rgba(255,255,255,0.72)",
                   border: activeTab === tab.key ? "1px solid rgba(239,68,68,0.32)" : "1px solid transparent",
                   padding: "9px 16px",
                   boxShadow: activeTab === tab.key ? "0 0 16px rgba(239,68,68,0.1)" : "none",
@@ -655,7 +656,7 @@ export default function AdminPage() {
                   >
                     <div className="flex items-center justify-between mb-3">
                       <span className="font-body font-extrabold uppercase"
-                        style={{ color: "#6B7280", fontSize: 10, letterSpacing: "0.4px" }}>
+                        style={{ color: "#A7A1B8", fontSize: 10, letterSpacing: "0.4px" }}>
                         {s.label}
                       </span>
                       <span style={{ fontSize: 20 }}>{s.emoji}</span>
@@ -671,12 +672,12 @@ export default function AdminPage() {
               {/* Charts */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div style={{
-                  backgroundColor: "#111111",
+                  backgroundColor: "#151224",
                   border: "1px solid rgba(255,255,255,0.06)",
                   borderRadius: 18, padding: "20px",
                 }}>
                   <p className="font-body font-extrabold mb-4"
-                    style={{ color: "#6B7280", fontSize: 10, letterSpacing: "0.5px" }}>
+                    style={{ color: "#A7A1B8", fontSize: 10, letterSpacing: "0.5px" }}>
                     MESSAGES — LAST 7 DAYS
                   </p>
                   {messagesLoading ? (
@@ -690,12 +691,12 @@ export default function AdminPage() {
                 </div>
 
                 <div style={{
-                  backgroundColor: "#111111",
+                  backgroundColor: "#151224",
                   border: "1px solid rgba(255,255,255,0.06)",
                   borderRadius: 18, padding: "20px",
                 }}>
                   <p className="font-body font-extrabold mb-4"
-                    style={{ color: "#6B7280", fontSize: 10, letterSpacing: "0.5px" }}>
+                    style={{ color: "#A7A1B8", fontSize: 10, letterSpacing: "0.5px" }}>
                     MESSAGE TYPES
                   </p>
                   {messagesLoading ? (
@@ -713,13 +714,13 @@ export default function AdminPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Recent signups */}
                 <div style={{
-                  backgroundColor: "#111111",
+                  backgroundColor: "#151224",
                   border: "1px solid rgba(255,255,255,0.06)",
                   borderRadius: 18, padding: "20px",
                 }}>
                   <div className="flex items-center justify-between mb-4">
                     <p className="font-body font-extrabold"
-                      style={{ color: "#6B7280", fontSize: 10, letterSpacing: "0.5px" }}>
+                      style={{ color: "#A7A1B8", fontSize: 10, letterSpacing: "0.5px" }}>
                       RECENT SIGNUPS
                     </p>
                     <button
@@ -731,7 +732,7 @@ export default function AdminPage() {
                     </button>
                   </div>
                   {allUsers.length === 0 ? (
-                    <p className="font-body text-xs" style={{ color: "#6B7280" }}>No users yet</p>
+                    <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>No users yet</p>
                   ) : (
                     <div className="flex flex-col gap-3">
                       {allUsers.slice(0, 5).map(u => (
@@ -746,11 +747,11 @@ export default function AdminPage() {
                             <p className="font-body text-xs font-bold text-white truncate">
                               {u.displayName || "—"}
                             </p>
-                            <p className="font-body truncate" style={{ fontSize: 10, color: "#6B7280" }}>
+                            <p className="font-body truncate" style={{ fontSize: 10, color: "#A7A1B8" }}>
                               @{u.username || "—"}
                             </p>
                           </div>
-                          <span className="font-body flex-shrink-0" style={{ color: "#6B7280", fontSize: 10 }}>
+                          <span className="font-body flex-shrink-0" style={{ color: "#A7A1B8", fontSize: 10 }}>
                             {formatRelative(u.createdAt)}
                           </span>
                         </div>
@@ -761,13 +762,13 @@ export default function AdminPage() {
 
                 {/* Recent messages */}
                 <div style={{
-                  backgroundColor: "#111111",
+                  backgroundColor: "#151224",
                   border: "1px solid rgba(255,255,255,0.06)",
                   borderRadius: 18, padding: "20px",
                 }}>
                   <div className="flex items-center justify-between mb-4">
                     <p className="font-body font-extrabold"
-                      style={{ color: "#6B7280", fontSize: 10, letterSpacing: "0.5px" }}>
+                      style={{ color: "#A7A1B8", fontSize: 10, letterSpacing: "0.5px" }}>
                       RECENT MESSAGES
                     </p>
                     <button
@@ -779,7 +780,7 @@ export default function AdminPage() {
                     </button>
                   </div>
                   {allMessages.length === 0 ? (
-                    <p className="font-body text-xs" style={{ color: "#6B7280" }}>No messages yet</p>
+                    <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>No messages yet</p>
                   ) : (
                     <div className="flex flex-col gap-3">
                       {allMessages.slice(0, 5).map(m => {
@@ -792,7 +793,7 @@ export default function AdminPage() {
                               <p className="font-body text-xs text-white truncate" style={{ fontWeight: 500 }}>
                                 {m.content.length > 55 ? m.content.slice(0, 55) + "…" : m.content}
                               </p>
-                              <p className="font-body" style={{ fontSize: 10, color: "#6B7280" }}>
+                              <p className="font-body" style={{ fontSize: 10, color: "#A7A1B8" }}>
                                 → @{m.recipientUsername} · {formatRelative(m.createdAt)}
                               </p>
                             </div>
@@ -814,7 +815,7 @@ export default function AdminPage() {
             <div className="tab-content">
               {/* Search */}
               <div className="relative mb-3">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: "#6B7280", fontSize: 14 }}>🔍</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: "#A7A1B8", fontSize: 14 }}>🔍</span>
                 <input
                   type="text"
                   placeholder="Search by name, username, or email..."
@@ -835,14 +836,14 @@ export default function AdminPage() {
                   <button
                     onClick={() => setUserSearch("")}
                     className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer"
-                    style={{ color: "#6B7280", background: "none", border: "none", fontSize: 14 }}
+                    style={{ color: "#A7A1B8", background: "none", border: "none", fontSize: 14 }}
                   >
                     ✕
                   </button>
                 )}
               </div>
 
-              <p className="font-body text-xs mb-4" style={{ color: "#6B7280" }}>
+              <p className="font-body text-xs mb-4" style={{ color: "#A7A1B8" }}>
                 {userSearch
                   ? `${filteredUsers.length} result${filteredUsers.length !== 1 ? "s" : ""} for "${userSearch}"`
                   : `Showing ${allUsers.length} of ${totalUsers} users`}
@@ -857,7 +858,7 @@ export default function AdminPage() {
                         {["User", "Username", "Email", "Status", "Messages Rcvd", "Joined", "Actions"].map(h => (
                           <th key={h}
                             className="font-body text-left px-4 py-2"
-                            style={{ color: "#6B7280", fontSize: 10, fontWeight: 800, letterSpacing: "0.5px", textTransform: "uppercase" }}
+                            style={{ color: "#A7A1B8", fontSize: 10, fontWeight: 800, letterSpacing: "0.5px", textTransform: "uppercase" }}
                           >
                             {h}
                           </th>
@@ -869,7 +870,7 @@ export default function AdminPage() {
                         <Fragment key={u.uid}>
                           <tr
                             className="admin-row cursor-pointer"
-                            style={{ backgroundColor: expandedUser === u.uid ? "#1C1C1C" : "#141414" }}
+                            style={{ backgroundColor: expandedUser === u.uid ? "#1C1C1C" : "#151224" }}
                             onClick={() => setExpandedUser(expandedUser === u.uid ? null : u.uid)}
                           >
                             <td className="px-4 py-3 font-body text-sm text-white font-bold"
@@ -880,7 +881,7 @@ export default function AdminPage() {
                                   {u.displayName?.charAt(0) || "?"}
                                 </div>
                                 <span className="truncate" style={{ maxWidth: 110 }}>{u.displayName || "—"}</span>
-                                <span style={{ fontSize: 10, color: "#6B7280", flexShrink: 0 }}>
+                                <span style={{ fontSize: 10, color: "#A7A1B8", flexShrink: 0 }}>
                                   {expandedUser === u.uid ? "▲" : "▼"}
                                 </span>
                               </div>
@@ -888,7 +889,7 @@ export default function AdminPage() {
                             <td className="px-4 py-3 font-body text-sm" style={{ color: "#A78BFA" }}>
                               {u.username ? `@${u.username}` : "—"}
                             </td>
-                            <td className="px-4 py-3 font-body" style={{ color: "#6B7280", fontSize: 12 }}>
+                            <td className="px-4 py-3 font-body" style={{ color: "#A7A1B8", fontSize: 12 }}>
                               <span className="truncate block" style={{ maxWidth: 160 }}>{u.email}</span>
                             </td>
                             <td className="px-4 py-3">
@@ -904,7 +905,7 @@ export default function AdminPage() {
                             <td className="px-4 py-3 font-body text-sm text-white">
                               {allMessages.filter(m => m.recipientId === u.uid).length}
                             </td>
-                            <td className="px-4 py-3 font-body" style={{ color: "#6B7280", fontSize: 12 }}>
+                            <td className="px-4 py-3 font-body" style={{ color: "#A7A1B8", fontSize: 12 }}>
                               {formatDate(u.createdAt)}
                             </td>
                             <td className="px-4 py-3" style={{ borderRadius: "0 10px 10px 0" }}>
@@ -916,13 +917,13 @@ export default function AdminPage() {
                                     rel="noopener noreferrer"
                                     className="font-body font-bold no-underline transition-all duration-150"
                                     style={{
-                                      color: "#6B7280", fontSize: 11,
+                                      color: "#A7A1B8", fontSize: 11,
                                       background: "rgba(255,255,255,0.05)",
                                       border: "1px solid rgba(255,255,255,0.08)",
                                       borderRadius: 6, padding: "3px 8px",
                                     }}
                                     onMouseEnter={e => (e.currentTarget.style.color = "#A78BFA")}
-                                    onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
+                                    onMouseLeave={e => (e.currentTarget.style.color = "#A7A1B8")}
                                   >
                                     View
                                   </a>
@@ -931,7 +932,7 @@ export default function AdminPage() {
                                   onClick={() => confirmDeleteUser(u)}
                                   className="font-body font-bold cursor-pointer transition-all duration-150"
                                   style={{
-                                    color: "#6B7280", fontSize: 11,
+                                    color: "#A7A1B8", fontSize: 11,
                                     background: "rgba(239,68,68,0.06)",
                                     border: "1px solid rgba(239,68,68,0.1)",
                                     borderRadius: 6, padding: "3px 8px",
@@ -941,7 +942,7 @@ export default function AdminPage() {
                                     e.currentTarget.style.backgroundColor = "rgba(239,68,68,0.14)";
                                   }}
                                   onMouseLeave={e => {
-                                    e.currentTarget.style.color = "#6B7280";
+                                    e.currentTarget.style.color = "#A7A1B8";
                                     e.currentTarget.style.backgroundColor = "rgba(239,68,68,0.06)";
                                   }}
                                 >
@@ -964,7 +965,7 @@ export default function AdminPage() {
                                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                     <div>
                                       <p className="font-body font-extrabold uppercase mb-1"
-                                        style={{ color: "#6B7280", fontSize: 9, letterSpacing: "0.4px" }}>
+                                        style={{ color: "#A7A1B8", fontSize: 9, letterSpacing: "0.4px" }}>
                                         User ID
                                       </p>
                                       <p className="font-body text-xs text-white" style={{ wordBreak: "break-all" }}>
@@ -973,7 +974,7 @@ export default function AdminPage() {
                                     </div>
                                     <div>
                                       <p className="font-body font-extrabold uppercase mb-1"
-                                        style={{ color: "#6B7280", fontSize: 9, letterSpacing: "0.4px" }}>
+                                        style={{ color: "#A7A1B8", fontSize: 9, letterSpacing: "0.4px" }}>
                                         Messages received (loaded)
                                       </p>
                                       <p className="font-display font-bold text-white" style={{ fontSize: 22 }}>
@@ -982,7 +983,7 @@ export default function AdminPage() {
                                     </div>
                                     <div>
                                       <p className="font-body font-extrabold uppercase mb-1"
-                                        style={{ color: "#6B7280", fontSize: 9, letterSpacing: "0.4px" }}>
+                                        style={{ color: "#A7A1B8", fontSize: 9, letterSpacing: "0.4px" }}>
                                         Profile URL
                                       </p>
                                       <a
@@ -997,7 +998,7 @@ export default function AdminPage() {
                                     </div>
                                     <div>
                                       <p className="font-body font-extrabold uppercase mb-1"
-                                        style={{ color: "#6B7280", fontSize: 9, letterSpacing: "0.4px" }}>
+                                        style={{ color: "#A7A1B8", fontSize: 9, letterSpacing: "0.4px" }}>
                                         Onboarding
                                       </p>
                                       <p className="font-body text-xs"
@@ -1018,7 +1019,7 @@ export default function AdminPage() {
                   <div className="text-center py-16"
                     style={{ backgroundColor: "#111", borderRadius: 16, border: "1px solid rgba(255,255,255,0.06)" }}>
                     <div style={{ fontSize: 40, marginBottom: 12, opacity: 0.4 }}>👤</div>
-                    <p className="font-body text-sm" style={{ color: "#6B7280" }}>
+                    <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
                       {userSearch ? `No users match "${userSearch}"` : "No users found"}
                     </p>
                   </div>
@@ -1030,7 +1031,7 @@ export default function AdminPage() {
                 {filteredUsers.map(u => (
                   <div key={u.uid}
                     style={{
-                      backgroundColor: "#141414",
+                      backgroundColor: "#151224",
                       border: "1px solid rgba(255,255,255,0.06)",
                       borderRadius: 14, padding: "14px 16px",
                     }}
@@ -1055,9 +1056,9 @@ export default function AdminPage() {
                         {u.onboardingComplete ? "Active" : "Pending"}
                       </span>
                     </div>
-                    <p className="font-body text-xs mb-3 truncate" style={{ color: "#6B7280" }}>{u.email}</p>
+                    <p className="font-body text-xs mb-3 truncate" style={{ color: "#A7A1B8" }}>{u.email}</p>
                     <div className="flex items-center justify-between">
-                      <span className="font-body text-xs" style={{ color: "#6B7280" }}>
+                      <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                         Joined {formatDate(u.createdAt)}
                       </span>
                       <div className="flex gap-2">
@@ -1125,7 +1126,7 @@ export default function AdminPage() {
               {/* Filter bar */}
               <div className="flex flex-col sm:flex-row gap-2 mb-3">
                 <div className="relative flex-1">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: "#6B7280", fontSize: 14 }}>🔍</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: "#A7A1B8", fontSize: 14 }}>🔍</span>
                   <input
                     type="text"
                     placeholder="Search content, username..."
@@ -1144,7 +1145,7 @@ export default function AdminPage() {
                     <button
                       onClick={() => setMsgSearch("")}
                       className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer"
-                      style={{ color: "#6B7280", background: "none", border: "none", fontSize: 13 }}
+                      style={{ color: "#A7A1B8", background: "none", border: "none", fontSize: 13 }}
                     >
                       ✕
                     </button>
@@ -1199,7 +1200,7 @@ export default function AdminPage() {
                     <button
                       onClick={() => setSelectedMsgs(new Set())}
                       className="font-body text-xs cursor-pointer"
-                      style={{ color: "#6B7280", background: "none", border: "none", padding: "2px 8px" }}
+                      style={{ color: "#A7A1B8", background: "none", border: "none", padding: "2px 8px" }}
                     >
                       Clear
                     </button>
@@ -1219,7 +1220,7 @@ export default function AdminPage() {
 
               {/* Count + select all */}
               <div className="flex items-center justify-between mb-3">
-                <p className="font-body text-xs" style={{ color: "#6B7280" }}>
+                <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                   {filteredMessages.length} message{filteredMessages.length !== 1 ? "s" : ""}
                   {(msgSearch || msgTypeFilter !== "all" || msgDateFilter !== "all") && " (filtered)"}
                 </p>
@@ -1256,7 +1257,7 @@ export default function AdminPage() {
                           ? "rgba(239,68,68,0.07)"
                           : flagged
                           ? "rgba(239,68,68,0.03)"
-                          : "#141414",
+                          : "#151224",
                         border: `1px solid ${isSelected
                           ? "rgba(239,68,68,0.3)"
                           : flagged
@@ -1315,11 +1316,11 @@ export default function AdminPage() {
                             → @{msg.recipientUsername || "unknown"}
                           </span>
                           {msg.senderName && (
-                            <span className="font-body text-xs" style={{ color: "#6B7280" }}>
+                            <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                               from {msg.senderName}
                             </span>
                           )}
-                          <span className="font-body text-xs" style={{ color: "#6B7280" }}>
+                          <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                             {formatRelative(msg.createdAt)}
                           </span>
                         </div>
@@ -1330,7 +1331,7 @@ export default function AdminPage() {
                         onClick={() => confirmDeleteMessage(msg.id)}
                         className="font-body font-bold cursor-pointer transition-all duration-150 flex-shrink-0"
                         style={{
-                          color: "#6B7280", fontSize: 12,
+                          color: "#A7A1B8", fontSize: 12,
                           background: "rgba(239,68,68,0.06)",
                           border: "1px solid rgba(239,68,68,0.1)",
                           borderRadius: 8, padding: "5px 10px",
@@ -1340,7 +1341,7 @@ export default function AdminPage() {
                           e.currentTarget.style.backgroundColor = "rgba(239,68,68,0.14)";
                         }}
                         onMouseLeave={e => {
-                          e.currentTarget.style.color = "#6B7280";
+                          e.currentTarget.style.color = "#A7A1B8";
                           e.currentTarget.style.backgroundColor = "rgba(239,68,68,0.06)";
                         }}
                       >
@@ -1362,7 +1363,7 @@ export default function AdminPage() {
                 <div className="text-center py-16"
                   style={{ backgroundColor: "#111", borderRadius: 16, border: "1px solid rgba(255,255,255,0.06)" }}>
                   <div style={{ fontSize: 40, marginBottom: 12, opacity: 0.4 }}>💬</div>
-                  <p className="font-body text-sm" style={{ color: "#6B7280" }}>
+                  <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
                     No messages match your filters
                   </p>
                 </div>
@@ -1398,7 +1399,7 @@ export default function AdminPage() {
                   <p className="font-body text-sm font-bold mb-1" style={{ color: "#EF4444" }}>
                     {flaggedMessages.length} message{flaggedMessages.length !== 1 ? "s" : ""} auto-flagged
                   </p>
-                  <p className="font-body text-xs" style={{ color: "#6B7280", lineHeight: "18px" }}>
+                  <p className="font-body text-xs" style={{ color: "#A7A1B8", lineHeight: "18px" }}>
                     Flagged for keywords: <span style={{ color: "rgba(239,68,68,0.7)" }}>
                       {FLAG_KEYWORDS.join(", ")}
                     </span>
@@ -1413,7 +1414,7 @@ export default function AdminPage() {
                   <h3 className="font-display font-bold text-white mb-2" style={{ fontSize: 22 }}>
                     All clear
                   </h3>
-                  <p className="font-body text-sm" style={{ color: "#6B7280" }}>
+                  <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
                     No flagged content to review
                   </p>
                 </div>
@@ -1460,7 +1461,7 @@ export default function AdminPage() {
                               <span className="font-body text-xs" style={{ color: "#A78BFA" }}>
                                 → @{msg.recipientUsername}
                               </span>
-                              <span className="font-body text-xs" style={{ color: "#6B7280" }}>
+                              <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                                 {formatDate(msg.createdAt)}
                               </span>
                             </div>
@@ -1491,7 +1492,7 @@ export default function AdminPage() {
                               }}
                               className="font-body text-xs font-bold cursor-pointer transition-all duration-200"
                               style={{
-                                color: "#6B7280",
+                                color: "#A7A1B8",
                                 backgroundColor: "rgba(255,255,255,0.05)",
                                 border: "1px solid rgba(255,255,255,0.1)",
                                 borderRadius: 8, padding: "8px 16px",

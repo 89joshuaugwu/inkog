@@ -89,9 +89,9 @@ export default function SettingsPage() {
   const shareLink = `${typeof window !== "undefined" ? window.location.origin : ""}/u/${userProfile.username}`;
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#090713" }}>
+    <div className="ink-settings">
       {/* Settings Content */}
-      <div className="max-w-[600px] mx-auto px-6 py-10">
+      <div className="ink-settings-main">
         <h1
           className="font-display font-bold text-white mb-8"
           style={{ fontSize: "clamp(28px, 5vw, 36px)", letterSpacing: "-1px" }}
@@ -102,11 +102,11 @@ export default function SettingsPage() {
         {/* Profile Photo */}
         <div className="mb-8" style={{ backgroundColor: "#151224", border: "1px solid rgba(139,92,246,0.1)", borderRadius: "16px", padding: "24px" }}>
           <h4 className="font-body text-xs font-extrabold mb-4" style={{ color: "#A7A1B8", letterSpacing: "0.2px" }}>PROFILE PHOTO</h4>
-          <div className="flex items-center gap-6">
+          <div className="ink-settings-photo flex items-center gap-6">
             {userProfile.photoURL ? (
-              <Image src={userProfile.photoURL} alt={userProfile.displayName} width={80} height={80} className="rounded-full w-20 h-20 object-cover" />
+              <Image src={userProfile.photoURL} alt={userProfile.displayName} width={80} height={80} className="rounded-full w-20 h-20 object-cover shrink-0" />
             ) : (
-              <div className="flex items-center justify-center font-display font-bold text-white text-2xl" style={{ width: 80, height: 80, borderRadius: "50%", background: "linear-gradient(135deg, #7C3AED, #06B6D4)" }}>
+              <div className="flex items-center justify-center font-display font-bold text-white text-2xl shrink-0" style={{ width: 80, height: 80, borderRadius: "50%", background: "linear-gradient(135deg, #7C3AED, #06B6D4)" }}>
                 {userProfile.displayName?.charAt(0) || "?"}
               </div>
             )}
@@ -116,7 +116,7 @@ export default function SettingsPage() {
                 <input
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  aria-label="Change profile photo"
                   disabled={uploading}
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
@@ -170,7 +170,7 @@ export default function SettingsPage() {
               onClick={handleCopyLink}
               className="font-body text-sm font-bold cursor-pointer transition-all duration-200 whitespace-nowrap shrink-0"
               style={{
-                backgroundColor: copied ? "#84CC16" : "#8B5CF6",
+                backgroundColor: copied ? "#84CC16" : "#7035D6",
                 color: copied ? "#090713" : "#FFFFFF",
                 padding: "12px 24px",
                 borderRadius: "28px",
@@ -228,7 +228,7 @@ export default function SettingsPage() {
 
             {/* Display Name */}
             <div className="mb-5">
-              <label
+              <label htmlFor="settings-display-name"
                 className="font-body text-xs font-extrabold block mb-2"
                 style={{ color: "#A78BFA", letterSpacing: "0.2px" }}
               >
@@ -236,6 +236,7 @@ export default function SettingsPage() {
               </label>
               <input
                 type="text"
+                id="settings-display-name"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Your display name"
@@ -266,13 +267,14 @@ export default function SettingsPage() {
 
             {/* Bio */}
             <div className="mb-5">
-              <label
+              <label htmlFor="settings-bio"
                 className="font-body text-xs font-extrabold block mb-2"
                 style={{ color: "#A78BFA", letterSpacing: "0.2px" }}
               >
                 BIO
               </label>
               <textarea
+                id="settings-bio"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Tell people what kind of messages you want..."
@@ -304,7 +306,7 @@ export default function SettingsPage() {
 
             {/* Profile Prompt */}
             <div className="mb-8">
-              <label
+              <label htmlFor="settings-prompt"
                 className="font-body text-xs font-extrabold block mb-2"
                 style={{ color: "#A78BFA", letterSpacing: "0.2px" }}
               >
@@ -312,6 +314,7 @@ export default function SettingsPage() {
               </label>
               <input
                 type="text"
+                id="settings-prompt"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="What do people see on your profile?"

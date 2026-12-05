@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
-      <div className="max-w-[720px] mx-auto px-6 py-16 md:py-24">
+    <div className="ink-legal">
+      <div className="max-w-[720px] mx-auto px-4 sm:px-6 py-12 md:py-20">
         {/* Header */}
         <div className="mb-12">
           <h1
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           >
             Privacy Policy
           </h1>
-          <p className="font-body text-sm" style={{ color: "#6B7280" }}>
+          <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
             Last updated: May 2026
           </p>
         </div>

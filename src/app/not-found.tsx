@@ -3,8 +3,8 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div
-      className="flex flex-col items-center justify-center min-h-screen px-4"
-      style={{ backgroundColor: "#0A0A0A" }}
+      className="flex flex-col items-center justify-center min-h-[calc(100svh-72px)] px-4"
+      style={{ backgroundColor: "#090713" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -35,7 +35,7 @@ export default function NotFound() {
       </p>
       <p
         className="font-body text-sm mb-8 text-center max-w-sm"
-        style={{ color: "#6B7280" }}
+        style={{ color: "#A7A1B8" }}
       >
         Looks like this page went incognito for real. Even we can&apos;t find it.
         👻
@@ -44,7 +44,7 @@ export default function NotFound() {
         href="/"
         className="font-body text-sm font-bold no-underline transition-all duration-200"
         style={{
-          backgroundColor: "#8B5CF6",
+          backgroundColor: "#7035D6",
           color: "#FFFFFF",
           padding: "14px 28px",
           borderRadius: "28px",

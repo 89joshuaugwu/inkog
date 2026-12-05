@@ -59,15 +59,15 @@ export default function AdminLoginPage() {
 
   return (
     <div
-      className="flex items-center justify-center min-h-screen px-4"
-      style={{ backgroundColor: "#0A0A0A" }}
+      className="ink-auth-shell flex items-center justify-center px-4"
+      style={{ backgroundColor: "#090713" }}
     >
       <div className="w-full max-w-md">
         {/* Login Card */}
         <div
-          className="relative overflow-hidden"
+          className="ink-login-card relative overflow-hidden"
           style={{
-            backgroundColor: "#141414",
+            backgroundColor: "#151224",
             border: "1px solid rgba(239, 68, 68, 0.2)",
             borderRadius: "24px",
             padding: "48px 32px",
@@ -128,7 +128,7 @@ export default function AdminLoginPage() {
           </h1>
           <p
             className="font-body text-center mb-8"
-            style={{ color: "#6B7280", fontSize: "14px", lineHeight: "20px" }}
+            style={{ color: "#A7A1B8", fontSize: "14px", lineHeight: "20px" }}
           >
             Sign in with your admin credentials
           </p>
@@ -153,7 +153,7 @@ export default function AdminLoginPage() {
                 required
                 className="w-full font-body outline-none transition-all duration-200"
                 style={{
-                  backgroundColor: "#0A0A0A",
+                  backgroundColor: "#090713",
                   color: "#FFFFFF",
                   fontSize: "14px",
                   fontWeight: 400,
@@ -194,7 +194,7 @@ export default function AdminLoginPage() {
                   required
                   className="w-full font-body outline-none transition-all duration-200"
                   style={{
-                    backgroundColor: "#0A0A0A",
+                    backgroundColor: "#090713",
                     color: "#FFFFFF",
                     fontSize: "14px",
                     fontWeight: 400,
@@ -221,7 +221,7 @@ export default function AdminLoginPage() {
                   style={{
                     background: "none",
                     border: "none",
-                    color: "#6B7280",
+                    color: "#A7A1B8",
                     fontSize: "16px",
                     padding: "4px",
                   }}
@@ -282,7 +282,7 @@ export default function AdminLoginPage() {
         {/* Security notice */}
         <p
           className="font-body text-xs text-center mt-6"
-          style={{ color: "#6B7280" }}
+          style={{ color: "#A7A1B8" }}
         >
           🔒 This area is restricted to authorized administrators only.
         </p>
