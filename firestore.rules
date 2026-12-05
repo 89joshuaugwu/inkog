@@ -64,18 +64,10 @@ service cloud.firestore {
     // ============================================
     match /messages/{messageId} {
 
-      // ── FIX: Split read into get + list ──────────────────
-      // get = single document read (resource.data IS available)
-      // list = query / aggregation (resource.data is NULL — cannot use it)
-
-      // Single document read: recipient or admin
-      allow get: if request.auth != null
-                 && (resource.data.recipientId == request.auth.uid
-                     || isAdmin());
-
-      // List / aggregation (getCountFromServer, queries): admin only
-      // resource.data is NOT available here — do NOT reference it
-      allow list: if isAdmin();
+      // Recipient queries must include where("recipientId", "==", auth.uid).
+      // Firestore checks this constraint before returning any documents.
+      allow get, list: if request.auth != null
+                       && (resource.data.recipientId == request.auth.uid || isAdmin());
 
       // Anyone can send a message (anonymous messaging core feature)
       allow create: if request.resource.data.keys().hasAll([

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/components/ToastProvider";
 import Navbar from "@/components/Navbar";
@@ -7,27 +6,13 @@ import NotificationSetup from "@/components/NotificationSetup";
 import InstallPrompt from "@/components/InstallPrompt";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: {
-    default: "Inkognito — Say it. Anonymously.",
+    default: "Inkognito — Say it unsigned.",
     template: "%s | Inkognito",
   },
   description:
-    "Nigeria's boldest anonymous messaging platform. Send and receive anonymous messages, confessions, and real talk — no judgment, no filters.",
+    "Create a link to receive anonymous notes, confessions, and honest answers from your friends.",
   icons: {
     icon: "/favicon.png",
     apple: "/favicon.png",
@@ -37,9 +22,9 @@ export const metadata: Metadata = {
     google: "F3WW92_FNlQviz77sKTnTL-EnbLbWuh0P1snZC5e72o",
   },
   openGraph: {
-    title: "Inkognito — Say it. Anonymously.",
+    title: "Inkognito — Say it unsigned.",
     description:
-      "Nigeria's boldest anonymous messaging platform. Send and receive anonymous messages, confessions, and real talk.",
+      "Share a prompt and receive anonymous notes from your friends.",
     type: "website",
   },
 };
@@ -50,12 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${plusJakartaSans.variable}`}
-    >
-      <body className="min-h-screen bg-background text-white antialiased">
+    <html lang="en" data-scroll-behavior="smooth">
+      <body className="min-h-screen bg-background antialiased">
         <AuthProvider>
           <Navbar />
           <ToastProvider>
@@ -68,4 +49,3 @@ export default function RootLayout({
     </html>
   );
 }
-

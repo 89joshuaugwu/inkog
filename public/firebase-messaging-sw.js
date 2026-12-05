@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 // Firebase Cloud Messaging Service Worker
 // This runs in the background and handles push notifications when the app is not focused.
 
