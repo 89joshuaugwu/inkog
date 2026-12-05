@@ -18,27 +18,6 @@ export default function NotificationSetup() {
   const [status, setStatus] = useState<"idle" | "requesting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
-  useEffect(() => {
-    if (!user || !userProfile?.onboardingComplete) return;
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
-
-    // Already granted — register token silently
-    if (Notification.permission === "granted") {
-      registerToken();
-      return;
-    }
-
-    // Already denied — nothing we can do
-    if (Notification.permission === "denied") return;
-
-    // User dismissed our banner this session
-    if (sessionStorage.getItem("inkognito_notif_dismissed")) return;
-
-    const timer = setTimeout(() => setShowBanner(true), 3000);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, userProfile]);
-
   const registerToken = useCallback(async () => {
     if (!user) throw new Error("No user");
 
@@ -77,6 +56,26 @@ export default function NotificationSetup() {
     return token;
   }, [user]);
 
+  useEffect(() => {
+    if (!user || !userProfile?.onboardingComplete) return;
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+
+    // Already granted — register token silently
+    if (Notification.permission === "granted") {
+      registerToken().catch(error => console.error("Notification registration failed", error));
+      return;
+    }
+
+    // Already denied — nothing we can do
+    if (Notification.permission === "denied") return;
+
+    // User dismissed our banner this session
+    if (sessionStorage.getItem("inkognito_notif_dismissed")) return;
+
+    const timer = setTimeout(() => setShowBanner(true), 3000);
+    return () => clearTimeout(timer);
+  }, [user, userProfile, registerToken]);
+
   async function handleEnable() {
     setStatus("requesting");
     setErrorMsg("");
@@ -112,14 +111,14 @@ export default function NotificationSetup() {
   return (
     <div
       className="fixed bottom-20 left-4 right-4 z-[91] mx-auto max-w-md"
-      style={{ animation: "fade-in-up 0.3s ease-out" }}
+      style={{ animation: "arrive 0.3s ease-out" }}
     >
       <div
         className="flex flex-col gap-2 px-4 py-3"
         style={{
-          backgroundColor: "rgba(20,20,20,0.97)",
+          backgroundColor: "#20283e",
           backdropFilter: "blur(16px)",
-          border: `1px solid ${status === "error" ? "rgba(239,68,68,0.4)" : status === "success" ? "rgba(132,204,22,0.4)" : "rgba(139,92,246,0.3)"}`,
+          border: `1px solid ${status === "error" ? "rgba(239,68,68,0.4)" : status === "success" ? "rgba(132,204,22,0.4)" : "rgba(233,236,255,0.35)"}`,
           borderRadius: 16,
           boxShadow: "0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(139,92,246,0.1)",
           transition: "border-color 0.3s",
@@ -139,7 +138,7 @@ export default function NotificationSetup() {
             ) : (
               <>
                 <p className="font-body text-sm text-white font-bold">Enable notifications</p>
-                <p className="font-body text-xs" style={{ color: "#6B7280" }}>
+                <p className="font-body text-xs" style={{ color: "#c2c6d2" }}>
                   Know when someone messages you
                 </p>
               </>
@@ -151,7 +150,7 @@ export default function NotificationSetup() {
                 onClick={handleEnable}
                 className="font-body text-xs font-bold cursor-pointer transition-all duration-200"
                 style={{
-                  backgroundColor: "#8B5CF6",
+                  backgroundColor: "#3449a9",
                   color: "#FFFFFF",
                   padding: "8px 14px",
                   borderRadius: 20,
@@ -167,7 +166,7 @@ export default function NotificationSetup() {
                 style={{
                   background: "none",
                   border: "none",
-                  color: "#6B7280",
+                  color: "#c2c6d2",
                   fontSize: 18,
                   padding: "4px",
                   lineHeight: 1,
@@ -181,7 +180,7 @@ export default function NotificationSetup() {
           {status === "requesting" && (
             <div
               className="w-5 h-5 rounded-full border-2 animate-spin flex-shrink-0"
-              style={{ borderColor: "#8B5CF6", borderTopColor: "transparent" }}
+              style={{ borderColor: "#3449a9", borderTopColor: "transparent" }}
             />
           )}
         </div>
