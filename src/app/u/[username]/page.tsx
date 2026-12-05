@@ -11,6 +11,7 @@ import {
 } from "firebase/firestore";
 import { ref, set, get } from "firebase/database";
 import { db, rtdb } from "@/lib/firebase";
+import { readSenderName, rememberSenderName } from "@/lib/senderName";
 import { sendEmail } from "@/lib/sendEmail";
 
 interface UserProfile {
@@ -28,8 +29,11 @@ interface UserProfile {
 }
 
 export default function ProfilePage() {
-  const params = useParams();
-  const username = params.username as string;
+  const { username } = useParams<{ username: string }>();
+  return <ProfileComposer key={username} username={username} />;
+}
+
+function ProfileComposer({ username }: { username: string }) {
   const { toast } = useToast();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -37,18 +41,13 @@ export default function ProfilePage() {
   const [notFound, setNotFound] = useState(false);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sentAs, setSentAs] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(false);
   const [showName, setShowName] = useState(false);
-  const [senderName, setSenderName] = useState("");
+  const [senderName, setSenderName] = useState(readSenderName);
   const [focused, setFocused] = useState(false);
 
   const MAX_CHARS = 500;
-
-  useEffect(() => {
-    const saved = localStorage.getItem("inkognito_sender_name");
-    if (saved) setSenderName(saved);
-  }, []);
 
   useEffect(() => {
     async function fetchProfile() {
@@ -69,9 +68,12 @@ export default function ProfilePage() {
     if (username) fetchProfile();
   }, [username]);
 
+  const signature = showName ? senderName.trim() : "";
+  const needsName = showName && !signature;
+
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
-    if (!message.trim() || !profile || sending || cooldown) return;
+    if (!message.trim() || !profile || sending || cooldown || needsName) return;
 
     setSending(true);
     try {
@@ -80,7 +82,7 @@ export default function ProfilePage() {
         recipientId: profile.uid,
         recipientUsername: profile.username,
         messageType: "general",
-        senderName: showName && senderName.trim() ? senderName.trim() : "",
+        senderName: signature,
         createdAt: serverTimestamp(),
       });
 
@@ -113,11 +115,10 @@ export default function ProfilePage() {
         }).catch(() => {});
       }
 
-      if (showName && senderName.trim()) {
-        localStorage.setItem("inkognito_sender_name", senderName.trim());
-      }
+      rememberSenderName(signature);
 
-      setSent(true);
+      setSentAs(signature);
+      setShowName(false);
       setMessage("");
       setCooldown(true);
       setTimeout(() => setCooldown(false), 10000);
@@ -158,7 +159,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (sent) {
+  if (sentAs !== null) {
     return (
       <>
         <style>{`
@@ -179,14 +180,16 @@ export default function ProfilePage() {
           </div>
           <h1 className="font-display font-bold text-white mb-2"
             style={{ fontSize: "clamp(22px,5vw,32px)", letterSpacing: "-1px" }}>
-            Sent anonymously!
+            {sentAs ? "Message sent!" : "Sent anonymously!"}
           </h1>
           <p className="font-body text-sm mb-8" style={{ color: "#A7A1B8", maxWidth: 280 }}>
-            {profile?.displayName?.split(" ")[0]} will never know it was you 👻
+            {sentAs
+              ? `@${username} will see your message signed “${sentAs}”.`
+              : `Your message reached @${username} without a name attached. 👻`}
           </p>
           <div className="flex flex-col gap-3 w-full" style={{ maxWidth: 320 }}>
             <button
-              onClick={() => setSent(false)}
+              onClick={() => setSentAs(null)}
               disabled={cooldown}
               className="font-body text-sm font-bold cursor-pointer disabled:opacity-40 transition-all duration-200"
               style={{ backgroundColor: "#8B5CF6", color: "#FFFFFF", padding: "16px", borderRadius: 28, border: "none", boxShadow: "0 0 24px rgba(139,92,246,0.4)", minHeight: 52 }}>
@@ -280,7 +283,7 @@ export default function ProfilePage() {
             <div className="flex justify-center mb-6">
               <span className="font-body font-extrabold"
                 style={{ background: "rgba(139,92,246,0.12)", border: "1px solid rgba(139,92,246,0.35)", borderRadius: 20, padding: "5px 16px", color: "#A78BFA", fontSize: 12, letterSpacing: "0.5px" }}>
-                👻 Anonymous Message
+                {showName ? "✍️ Signed Message" : "👻 Anonymous Message"}
               </span>
             </div>
 
@@ -304,10 +307,11 @@ export default function ProfilePage() {
                   <textarea
                     aria-label="Your message"
                     value={message}
-                    onChange={(e) => e.target.value.length <= MAX_CHARS && setMessage(e.target.value)}
+                    maxLength={MAX_CHARS}
+                    onChange={(e) => setMessage(e.target.value)}
                     onFocus={() => setFocused(true)}
                     onBlur={() => setFocused(false)}
-                    placeholder="Say anything... they'll never know it was you 👀"
+                    placeholder="What do you want to tell them? 👀"
                     rows={4}
                     className="w-full font-body text-sm outline-none resize-none"
                     style={{
@@ -351,6 +355,7 @@ export default function ProfilePage() {
                     type="button"
                     onClick={() => setShowName(!showName)}
                     aria-label="Include your name"
+                    disabled={sending}
                     role="switch"
                     aria-checked={showName}
                     className="relative cursor-pointer flex-shrink-0"
@@ -366,6 +371,8 @@ export default function ProfilePage() {
                       type="text"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
+                      required
+                      disabled={sending}
                       aria-label="Your name"
                       placeholder="Your name"
                       maxLength={30}
@@ -379,7 +386,7 @@ export default function ProfilePage() {
               {/* Send button */}
               <button
                 type="submit"
-                disabled={!message.trim() || sending || cooldown}
+                disabled={!message.trim() || sending || cooldown || needsName}
                 className="send-btn w-full font-body text-sm font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed mt-4 transition-all duration-200"
                 style={{
                   backgroundColor: "#8B5CF6",
@@ -397,11 +404,13 @@ export default function ProfilePage() {
                       style={{ borderColor: "#FFFFFF", borderTopColor: "transparent" }} />
                     Sending...
                   </span>
-                ) : cooldown ? "Wait a moment..." : "Send anonymously 👻"}
+                ) : cooldown ? "Wait a moment..." : showName ? "Send with my name" : "Send anonymously 👻"}
               </button>
 
               <p className="font-body text-xs text-center mt-4" style={{ color: "rgba(255,255,255,0.62)" }}>
-                🔒 Completely anonymous. No sender info stored.
+                {showName
+                  ? "The recipient will see the name you enter."
+                  : "👻 Your name stays off this message."}
               </p>
             </form>
 

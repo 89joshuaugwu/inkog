@@ -1,65 +1,71 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { getAvailableTypes } from "@/lib/messageTypes";
 
 const words = ["Anonymously.", "Honestly.", "Freely.", "Unfiltered."];
+const messages = ["Your smile is everything 😍", "I've always wanted to tell you... 🤫", "No cap, you're the realest 💯"];
+const particles = [[8, 15], [92, 22], [18, 75], [85, 68], [45, 10], [72, 85], [30, 92], [60, 5]];
 
 export default function HeroSection() {
-  const [word, setWord] = useState(0);
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const update = () => {
-      if (timer) clearInterval(timer);
-      if (preference.matches) setWord(0);
-      else timer = setInterval(() => setWord((current) => (current + 1) % words.length), 3400);
-    };
-    update();
-    preference.addEventListener("change", update);
-    return () => {
-      if (timer) clearInterval(timer);
-      preference.removeEventListener("change", update);
-    };
-  }, []);
+  const { user, userProfile } = useAuth();
+  const hasLink = Boolean(user && userProfile?.onboardingComplete);
+  const [paused, setPaused] = useState(false);
+  const glow = useRef<HTMLDivElement>(null);
 
   return (
-    <section id="hero" className="ink-hero">
-      <div className="ink-shell ink-hero-inner">
-        <div className="ink-hero-copy">
-          <h1 className="font-display">
-            Say it.
-            <span className="sr-only"> Anonymously.</span>
-            <span className="ink-hero-word" aria-hidden="true"><span key={word}>{words[word]}</span></span>
-          </h1>
-          <p className="ink-hero-description">
-            Nigeria&apos;s boldest anonymous messaging platform. Get real opinions,
-            honest confessions, and unfiltered thoughts from your people — no fear, no judgment.
-          </p>
-          <div className="ink-hero-actions">
-            <Link href="/login" className="ink-primary">
-              Create your link
-              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-            </Link>
-            <Link href="#how-it-works" className="ink-secondary">See how it works</Link>
-          </div>
-          <div className="ink-hero-trust">
-            <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg> Anonymous by default</span>
-            <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></svg> Real-time messages</span>
-            <span>🇳🇬 Made for Naija</span>
-          </div>
-        </div>
-        <div className="ink-stage">
-          <div className="ink-stage-art">
-            <Image src="/logo.png" alt="Inkognito's original purple and cyan hooded mascot" fill priority sizes="(max-width: 767px) 85vw, (max-width: 940px) 380px, 440px" />
-          </div>
-          <div className="ink-bubble ink-bubble-a" aria-hidden="true"><span className="ink-bubble-emoji">😍</span><div><small>Crush</small>Your smile is everything.</div></div>
-          <div className="ink-bubble ink-bubble-b" aria-hidden="true"><span className="ink-bubble-emoji">🤫</span><div><small>Confess</small>I&apos;ve always wanted to tell you...</div></div>
-          <div className="ink-bubble ink-bubble-c" aria-hidden="true"><span className="ink-bubble-emoji">💯</span><div><small>Anonymous message</small>No cap, you&apos;re the realest.</div></div>
-          <span className="ink-stage-caption">Illustrative messages</span>
-        </div>
+    <section id="hero" className="ink-hero" aria-labelledby="ink-hero-title" data-paused={paused}
+      onPointerMove={(event) => {
+        if (paused || event.pointerType !== "mouse" || !glow.current || !glow.current.getClientRects().length) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        glow.current.style.transform = `translate(${event.clientX - bounds.left}px, ${event.clientY - bounds.top}px)`;
+      }}>
+      <div className="ink-hero-atmosphere" aria-hidden="true">
+        <div ref={glow} className="ink-hero-glow" />
+        {particles.map(([x, y], index) => (
+          <i key={x} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `-${index * .7}s` }} />
+        ))}
+        <span className="ink-hero-ghost">👻</span><span className="ink-hero-bolt">⚡</span>
+        <span className="ink-hero-lock">🔒</span><span className="ink-hero-chat">💬</span>
       </div>
+
+      <div className="ink-hero-copy">
+        <p className="ink-hero-location">Live in Nigeria 🇳🇬</p>
+        <h1 id="ink-hero-title" className="font-display">
+          Say it.<span className="sr-only"> Anonymously.</span>{" "}
+          <span className="ink-hero-words" aria-hidden="true">
+            {words.map((word, index) => (
+              <span key={word} style={{ animationDelay: `${index * 3.2}s` }}>{word}</span>
+            ))}
+          </span>
+        </h1>
+        <p className="ink-hero-description">
+          Nigeria&apos;s boldest anonymous messaging platform. Get real opinions, honest confessions,
+          and unfiltered thoughts from your people — no fear, no judgment.
+        </p>
+        <div className="ink-hero-actions">
+          <Link href={hasLink ? "/dashboard" : "/login"} className="ink-primary">
+            {hasLink ? "Open your dashboard" : "Create your link"} <span aria-hidden="true">→</span>
+          </Link>
+          <Link href="#how-it-works" className="ink-secondary">See how it works</Link>
+        </div>
+        <ul className="ink-hero-details">
+          <li>Anonymous by default</li><li>{getAvailableTypes().length} message formats</li>
+        </ul>
+        <ul className="ink-hero-samples" aria-label="Example messages">
+          {messages.map((message) => <li key={message}>{message}</li>)}
+        </ul>
+      </div>
+
+      <button type="button" className="ink-hero-motion" onClick={() => setPaused(!paused)}
+        aria-label={paused ? "Play hero animation" : "Pause hero animation"}
+        title={paused ? "Play animation" : "Pause animation"}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 3h3v10H4zm5 0h3v10H9z" />}
+        </svg>
+      </button>
     </section>
   );
 }

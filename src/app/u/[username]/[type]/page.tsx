@@ -11,6 +11,7 @@ import {
 import { ref, set, get } from "firebase/database";
 import { db, rtdb } from "@/lib/firebase";
 import { MESSAGE_TYPES, getMessageType } from "@/lib/messageTypes";
+import { readSenderName, rememberSenderName } from "@/lib/senderName";
 import { sendEmail } from "@/lib/sendEmail";
 
 interface UserProfile {
@@ -28,24 +29,24 @@ interface UserProfile {
 }
 
 export default function TypedMessagePage() {
-  const params = useParams();
+  const { username, type } = useParams<{ username: string; type: string }>();
+  return <TypedComposer key={`${username}/${type}`} username={username} type={type} />;
+}
+
+function TypedComposer({ username, type }: { username: string; type: string }) {
   const router = useRouter();
   const { toast } = useToast();
-  const username = params.username as string;
-  const type = params.type as string;
+  const config = getMessageType(type);
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(config.preText ?? "");
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sentAs, setSentAs] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(false);
   const [showName, setShowName] = useState(false);
-  const [senderName, setSenderName] = useState("");
+  const [senderName, setSenderName] = useState(readSenderName);
   const [focused, setFocused] = useState(false);
-  const [validationMsg, setValidationMsg] = useState("");
-
-  const config = getMessageType(type);
 
   // Redirect unknown types
   useEffect(() => {
@@ -53,17 +54,6 @@ export default function TypedMessagePage() {
       router.replace(`/u/${username}`);
     }
   }, [type, username, router]);
-
-  // Pre-fill
-  useEffect(() => {
-    if (config.preText) setMessage(config.preText);
-  }, [config.preText]);
-
-  // Load sender name
-  useEffect(() => {
-    const saved = localStorage.getItem("inkognito_sender_name");
-    if (saved) setSenderName(saved);
-  }, []);
 
   // Fetch profile
   useEffect(() => {
@@ -97,17 +87,13 @@ export default function TypedMessagePage() {
     return null;
   }
 
-  // Live inline validation
-  useEffect(() => {
-    if (!message.trim()) { setValidationMsg(""); return; }
-    const err = validate();
-    setValidationMsg(err || "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [message]);
+  const validationMsg = message.trim() ? validate() : null;
+  const signature = showName ? senderName.trim() : "";
+  const needsName = showName && !signature;
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
-    if (!profile || sending || cooldown) return;
+    if (!profile || sending || cooldown || needsName) return;
     const err = validate();
     if (err) { toast(err, "error"); return; }
 
@@ -118,7 +104,7 @@ export default function TypedMessagePage() {
         recipientId: profile.uid,
         recipientUsername: profile.username,
         messageType: config.key,
-        senderName: showName && senderName.trim() ? senderName.trim() : "",
+        senderName: signature,
         createdAt: serverTimestamp(),
       });
 
@@ -151,11 +137,10 @@ export default function TypedMessagePage() {
         }).catch(() => {});
       }
 
-      if (showName && senderName.trim()) {
-        localStorage.setItem("inkognito_sender_name", senderName.trim());
-      }
+      rememberSenderName(signature);
 
-      setSent(true);
+      setSentAs(signature);
+      setShowName(false);
       setCooldown(true);
       setTimeout(() => setCooldown(false), 10000);
     } catch (error) {
@@ -192,7 +177,7 @@ export default function TypedMessagePage() {
     );
   }
 
-  if (sent) {
+  if (sentAs !== null) {
     return (
       <>
         <style>{`
@@ -212,11 +197,13 @@ export default function TypedMessagePage() {
             {config.badgeLabel} sent!
           </h1>
           <p className="font-body text-sm mb-8" style={{ color: "#A7A1B8", maxWidth: 280 }}>
-            Your {config.badgeLabel.toLowerCase()} was delivered anonymously to {profile.displayName?.split(" ")[0]}.
+            {sentAs
+              ? `@${username} will see your message signed “${sentAs}”.`
+              : `Your message reached @${username} without a name attached. 👻`}
           </p>
           <div className="flex flex-col gap-3 w-full" style={{ maxWidth: 320 }}>
             <button
-              onClick={() => { setSent(false); setMessage(config.preText || ""); }}
+              onClick={() => { setSentAs(null); setMessage(config.preText || ""); }}
               className="font-body text-sm font-bold cursor-pointer transition-all duration-200"
               style={{ backgroundColor: "#8B5CF6", color: "#FFFFFF", padding: "16px", borderRadius: 28, border: "none", boxShadow: "0 0 24px rgba(139,92,246,0.4)", minHeight: 52 }}>
               Send another {config.emoji}
@@ -349,6 +336,8 @@ export default function TypedMessagePage() {
                   <input
                     type="text"
                     aria-label="Your message"
+                    aria-invalid={Boolean(validationMsg)}
+                    aria-describedby={validationMsg ? "message-error" : undefined}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     onFocus={() => setFocused(true)}
@@ -371,8 +360,11 @@ export default function TypedMessagePage() {
                   <div className="relative">
                     <textarea
                       aria-label="Your message"
-                    value={message}
-                      onChange={(e) => e.target.value.length <= 500 && setMessage(e.target.value)}
+                      aria-invalid={Boolean(validationMsg)}
+                      aria-describedby={validationMsg ? "message-error" : undefined}
+                      value={message}
+                      maxLength={500}
+                      onChange={(e) => setMessage(e.target.value)}
                       onFocus={() => setFocused(true)}
                       onBlur={() => setFocused(false)}
                       placeholder={config.placeholder || "Type here..."}
@@ -418,8 +410,8 @@ export default function TypedMessagePage() {
                       {message.length}/500
                     </span>
                   )}
-                  {validationMsg && message.trim() && (
-                    <span className="font-body text-xs" style={{ color: "#F59E0B" }}>
+                  {validationMsg && (
+                    <span id="message-error" className="font-body text-xs" style={{ color: "#F59E0B" }}>
                       ⚠️ {validationMsg}
                     </span>
                   )}
@@ -432,6 +424,7 @@ export default function TypedMessagePage() {
                     type="button"
                     onClick={() => setShowName(!showName)}
                     aria-label="Include your name"
+                    disabled={sending}
                     role="switch"
                     aria-checked={showName}
                     className="relative cursor-pointer flex-shrink-0"
@@ -447,6 +440,8 @@ export default function TypedMessagePage() {
                       type="text"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
+                      required
+                      disabled={sending}
                       aria-label="Your name"
                       placeholder="Your name"
                       maxLength={30}
@@ -460,7 +455,7 @@ export default function TypedMessagePage() {
               {/* Send button — type-colored on hover via inline style */}
               <button
                 type="submit"
-                disabled={sending || cooldown || !message.trim() || Boolean(validationMsg)}
+                disabled={sending || cooldown || needsName || !message.trim() || Boolean(validationMsg)}
                 className="send-btn w-full font-body font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
                 style={{
                   backgroundColor: "#8B5CF6",
@@ -478,11 +473,13 @@ export default function TypedMessagePage() {
                       style={{ borderColor: "#FFFFFF", borderTopColor: "transparent" }} />
                     Sending...
                   </span>
-                ) : cooldown ? "Wait a moment..." : `Send ${config.badgeLabel} ${config.emoji}`}
+                ) : cooldown ? "Wait a moment..." : showName ? "Send with my name" : `Send ${config.badgeLabel} ${config.emoji}`}
               </button>
 
               <p className="font-body text-xs text-center mt-4" style={{ color: "rgba(255,255,255,0.62)" }}>
-                🔒 Completely anonymous. No sender info stored.
+                {showName
+                  ? "The recipient will see the name you enter."
+                  : "👻 Your name stays off this message."}
               </p>
             </form>
           </div>

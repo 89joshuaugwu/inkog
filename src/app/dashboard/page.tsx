@@ -73,6 +73,8 @@ export default function DashboardPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [now, setNow] = useState(Date.now);
   const [reactingId, setReactingId] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [sharingCard, setSharingCard] = useState(false);          // ← new
@@ -130,8 +132,15 @@ export default function DashboardPage() {
     }
   }, [activeTab, user, unreadCount]);
 
+  useEffect(() => {
+    if (activeTab !== "messages") return;
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, [activeTab]);
+
   function switchTab(tab: "links" | "messages") {
     if (tab === activeTab) return;
+    if (tab === "messages") setNow(Date.now());
     setTabAnimating(true);
     setTimeout(() => { setActiveTab(tab); setTabAnimating(false); }, 180);
   }
@@ -281,7 +290,7 @@ export default function DashboardPage() {
 
   function formatTime(ts: { seconds: number } | null) {
     if (!ts) return "";
-    const diff = Date.now() - ts.seconds * 1000;
+    const diff = now - ts.seconds * 1000;
     const m = Math.floor(diff / 60000);
     if (m < 1) return "Just now";
     if (m < 60) return `${m}m ago`;
@@ -309,8 +318,9 @@ export default function DashboardPage() {
   }
   if (!user || !userProfile) return null;
 
-  const filtered = searchQuery.trim()
-    ? messages.filter((m) => m.content.toLowerCase().includes(searchQuery.toLowerCase()))
+  const queryText = searchQuery.trim().toLowerCase();
+  const filtered = queryText
+    ? messages.filter((m) => m.content.toLowerCase().includes(queryText))
     : messages;
   const visible = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
@@ -604,24 +614,32 @@ export default function DashboardPage() {
             {/* ══════════ MESSAGES TAB ══════════ */}
             {activeTab === "messages" && (
               <div>
-                {messages.length > 3 && (
+                {messages.length > 0 && (
                   <div className="relative mb-6">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm" style={{ color: "#A7A1B8" }}>
                       🔍
                     </span>
                     <input
                       type="text"
+                      ref={searchInput}
+                      enterKeyHint="search"
                       aria-label="Search messages"
                       placeholder="Search messages..."
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(PAGE_SIZE); }}
                       className="w-full font-body text-sm outline-none"
                       style={{
                         backgroundColor: "#151224", color: "#FFFFFF",
-                        padding: "12px 18px 12px 42px", borderRadius: "12px",
+                        padding: "12px 60px 12px 42px", borderRadius: "12px",
                         border: "1px solid rgba(139,92,246,0.2)",
                       }}
                     />
+                    {searchQuery && (
+                      <button type="button" className="ink-search-clear" aria-label="Clear search"
+                        onClick={() => { setSearchQuery(""); setVisibleCount(PAGE_SIZE); searchInput.current?.focus(); }}>
+                        Clear
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -652,7 +670,7 @@ export default function DashboardPage() {
                   <div className="text-center py-16"
                     style={{ backgroundColor: "#151224", borderRadius: "20px", border: "1px solid rgba(139,92,246,0.15)" }}>
                     <p className="font-body text-sm" style={{ color: "#A7A1B8" }}>
-                      No messages matching &quot;{searchQuery}&quot;
+                      No messages matching &quot;{searchQuery.trim()}&quot;
                     </p>
                   </div>
                 ) : (
