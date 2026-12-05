@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { collection, query, where, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -8,51 +10,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
 
   let displayName = username;
-  let bio = "Leave an anonymous letter.";
+  let bio = "Send anonymous messages — no judgment, no filters.";
 
   try {
-    // Link previews only need the public name and bio. Keep opening a letter
-    // responsive even if the metadata service is temporarily unavailable.
-    const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    const host = process.env.FIRESTORE_EMULATOR_HOST
-      ? `http://${process.env.FIRESTORE_EMULATOR_HOST}`
-      : "https://firestore.googleapis.com";
-    const response = await fetch(
-      `${host}/v1/projects/${project}/databases/(default)/documents:runQuery`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(2500),
-        cache: "no-store",
-        body: JSON.stringify({
-          structuredQuery: {
-            from: [{ collectionId: "users" }],
-            select: {
-              fields: [{ fieldPath: "displayName" }, { fieldPath: "bio" }],
-            },
-            where: {
-              fieldFilter: {
-                field: { fieldPath: "username" },
-                op: "EQUAL",
-                value: { stringValue: username },
-              },
-            },
-            limit: 1,
-          },
-        }),
-      },
+    const q = query(
+      collection(db, "users"),
+      where("username", "==", username)
     );
-    if (response.ok) {
-      const [row] = await response.json();
-      displayName = row?.document?.fields?.displayName?.stringValue || username;
-      bio = row?.document?.fields?.bio?.stringValue || bio;
+    const snapshot = await getDocs(q);
+    if (!snapshot.empty) {
+      const data = snapshot.docs[0].data();
+      displayName = data.displayName || username;
+      bio = data.bio || bio;
     }
   } catch {
     // Fallback to defaults
   }
 
   const title = `Send @${username} an anonymous message`;
-  const description = `${displayName} is on Inkognito. ${bio}`;
+  const description = `${displayName} is on Inkognito — ${bio}. Send them an anonymous message now! 👻`;
 
   return {
     title,

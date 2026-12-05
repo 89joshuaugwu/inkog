@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback(
     (message: string, type: "success" | "error" | "info" = "info") => {
-      const id = crypto.randomUUID();
+      const id = Date.now().toString();
       setToasts((prev) => [...prev, { id, message, type }]);
 
       setTimeout(() => {
@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
       {/* Toast Container */}
       <div
-        aria-live="polite" className="fixed bottom-6 right-4 left-4 ml-auto z-[9999] flex flex-col gap-3"
+        className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3"
         style={{ maxWidth: "380px" }}
       >
         {toasts.map((t) => {
@@ -65,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             info: {
               bg: "rgba(139, 92, 246, 0.12)",
               border: "rgba(139, 92, 246, 0.35)",
-              text: "#d7dfff",
+              text: "#A78BFA",
               emoji: "ℹ",
             },
           };
@@ -77,14 +77,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               className="flex items-center gap-3 font-body text-sm cursor-pointer transition-all duration-200"
               onClick={() => dismiss(t.id)}
               style={{
-                backgroundColor: "#20283e",
+                backgroundColor: "#141414",
                 border: `1px solid ${c.border}`,
                 borderRadius: "14px",
                 padding: "14px 18px",
                 color: "#FFFFFF",
                 boxShadow: "0px 8px 24px rgba(0, 0, 0, 0.4)",
                 backdropFilter: "blur(12px)",
-                animation: "arrive 0.3s ease-out",
+                animation: "fade-in-up 0.3s ease-out",
               }}
             >
               <span

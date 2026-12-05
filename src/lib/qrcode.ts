@@ -5,5 +5,5 @@
  * This uses the Google Charts API as a reliable fallback.
  */
 export function generateQRCodeURL(text: string, size = 300): string {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}&bgcolor=FFFDF6&color=1D2340&format=png`;
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}&bgcolor=0A0A0A&color=A78BFA&format=png`;
 }

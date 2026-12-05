@@ -1,16 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Loading from "@/app/loading";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
   const { user, userProfile, loading, signInWithGoogle } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -23,45 +20,108 @@ export default function LoginPage() {
     }
   }, [user, userProfile, loading, router]);
 
-  if (loading || user) return <Loading />;
+  if (loading) {
+    return (
+      <div
+        className="flex items-center justify-center min-h-screen"
+        style={{ backgroundColor: "#0A0A0A" }}
+      >
+        <div
+          className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin"
+          style={{ borderColor: "#8B5CF6", borderTopColor: "transparent" }}
+        />
+      </div>
+    );
+  }
+
+  if (user) return null;
+
   return (
-    <main className="letter-room">
-      <div className="login-spread">
-        <div className="mailbox-photo">
-          <Image
-            src="/mailbox.webp"
-            alt="A little blue paper mailbox with a letter peeking out"
-            width={1024}
-            height={682}
-            priority
+    <div
+      className="flex items-center justify-center min-h-screen px-4"
+      style={{ backgroundColor: "#0A0A0A" }}
+    >
+      <div className="w-full max-w-md">
+        {/* Login Card */}
+        <div
+          className="relative overflow-hidden"
+          style={{
+            backgroundColor: "#141414",
+            border: "1px solid rgba(139, 92, 246, 0.2)",
+            borderRadius: "24px",
+            padding: "48px 32px",
+            boxShadow: "0px 8px 32px rgba(0, 0, 0, 0.35)",
+          }}
+        >
+          {/* Top gradient accent */}
+          <div
+            className="absolute top-0 left-0 right-0 h-1"
+            style={{
+              background: "linear-gradient(90deg, #7C3AED, #06B6D4)",
+            }}
           />
-        </div>
-        <section className="auth-card">
-          <p className="kicker">
-            <i /> Your mailbox
-          </p>
-          <h1>
-            Open your <em>desk.</em>
-          </h1>
-          <p>
-            Sign in to create your link or read the letters waiting for you.
-          </p>
-          <button
-            id="google-signin-btn"
-            className="secondary-button google-button"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              setError("");
-              try {
-                await signInWithGoogle();
-              } catch {
-                setError("Sign-in didn’t finish. Try again when you’re ready.");
-              } finally {
-                setBusy(false);
-              }
+
+          {/* Logo */}
+          <div className="flex items-center justify-center gap-2.5 mb-8">
+            <Image
+              src="/logo.png"
+              alt="Inkognito icon"
+              width={40}
+              height={40}
+              priority
+            />
+            <span
+              className="font-display text-white font-bold text-2xl"
+              style={{ letterSpacing: "-0.5px" }}
+            >
+              Inkognito
+            </span>
+          </div>
+
+          {/* Heading */}
+          <h1
+            className="font-display font-bold text-white text-center mb-3"
+            style={{
+              fontSize: "clamp(28px, 5vw, 36px)",
+              lineHeight: "1.2",
+              letterSpacing: "-1px",
             }}
           >
+            Welcome back
+          </h1>
+          <p
+            className="font-body text-center mb-10"
+            style={{ color: "#6B7280", fontSize: "15px", lineHeight: "22px" }}
+          >
+            Sign in to see your anonymous messages
+          </p>
+
+          {/* Google Sign In Button */}
+          <button
+            id="google-signin-btn"
+            onClick={signInWithGoogle}
+            className="w-full flex items-center justify-center gap-3 font-body text-sm font-bold cursor-pointer transition-all duration-200"
+            style={{
+              backgroundColor: "#FFFFFF",
+              color: "#0A0A0A",
+              padding: "16px 28px",
+              borderRadius: "28px",
+              border: "none",
+              minHeight: "52px",
+              boxShadow: "0px 4px 16px rgba(0, 0, 0, 0.25)",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = "scale(1.02)";
+              e.currentTarget.style.boxShadow =
+                "0px 8px 24px rgba(0, 0, 0, 0.3)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = "scale(1)";
+              e.currentTarget.style.boxShadow =
+                "0px 4px 16px rgba(0, 0, 0, 0.25)";
+            }}
+          >
+            {/* Google Icon */}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
@@ -80,19 +140,53 @@ export default function LoginPage() {
                 fill="#EA4335"
               />
             </svg>
-            {busy ? "Signing in…" : "Continue with Google"}
+            Continue with Google
           </button>
-          {error && (
-            <p role="alert" className="field-error">
-              {error}
-            </p>
-          )}
-          <div className="auth-links">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
+
+          {/* Divider */}
+          <div className="flex items-center gap-4 my-8">
+            <div
+              className="flex-1 h-px"
+              style={{ backgroundColor: "rgba(139, 92, 246, 0.15)" }}
+            />
+            <span className="font-body text-xs" style={{ color: "#6B7280" }}>
+              Google sign-in only
+            </span>
+            <div
+              className="flex-1 h-px"
+              style={{ backgroundColor: "rgba(139, 92, 246, 0.15)" }}
+            />
           </div>
-        </section>
+
+          {/* Info */}
+          <p
+            className="font-body text-xs text-center leading-5"
+            style={{ color: "#6B7280" }}
+          >
+            By signing in, you agree to let people send you anonymous messages.
+            Your identity is never shared with message senders.
+          </p>
+        </div>
+
+        {/* Back to home */}
+        <div className="text-center mt-8">
+          <Link
+            href="/"
+            className="font-body text-sm no-underline transition-colors duration-150"
+            style={{ color: "#8B5CF6" }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = "#A78BFA";
+              e.currentTarget.style.textDecoration = "underline";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = "#8B5CF6";
+              e.currentTarget.style.textDecoration = "none";
+            }}
+          >
+            ← Back to home
+          </Link>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }
