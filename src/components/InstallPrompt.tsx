@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -14,6 +15,7 @@ interface BeforeInstallPromptEvent extends Event {
  * Dismissable — stores preference in localStorage.
  */
 export default function InstallPrompt() {
+  const pathname = usePathname();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(true);
   const [installed, setInstalled] = useState(false);
@@ -59,17 +61,18 @@ export default function InstallPrompt() {
   }
 
   // Don't render if dismissed, not available, or already installed
-  if (dismissed || !deferredPrompt) return null;
+  if (dismissed || (!deferredPrompt && !installed) || pathname.startsWith("/u/") || pathname.startsWith("/admin") || pathname === "/login" || pathname === "/onboarding") return null;
 
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 z-[90] mx-auto max-w-md"
+      className="ink-install-prompt"
       style={{ animation: "fade-in-up 0.3s ease-out" }}
     >
       <div
+        data-prompt-card
         className="flex items-center gap-3 px-4 py-3"
         style={{
-          backgroundColor: "rgba(20,20,20,0.97)",
+          backgroundColor: "#1e1930",
           backdropFilter: "blur(16px)",
           border: "1px solid rgba(139,92,246,0.3)",
           borderRadius: 16,
@@ -83,7 +86,7 @@ export default function InstallPrompt() {
           ) : (
             <>
               <p className="font-body text-sm text-white font-bold">Add Inkognito</p>
-              <p className="font-body text-xs" style={{ color: "#6B7280" }}>
+              <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                 Install for quick access
               </p>
             </>
@@ -95,7 +98,7 @@ export default function InstallPrompt() {
               onClick={handleInstall}
               className="font-body text-xs font-bold cursor-pointer transition-all duration-200"
               style={{
-                backgroundColor: "#8B5CF6",
+                backgroundColor: "#7035D6",
                 color: "#FFFFFF",
                 padding: "8px 16px",
                 borderRadius: 20,
@@ -111,7 +114,7 @@ export default function InstallPrompt() {
               style={{
                 background: "none",
                 border: "none",
-                color: "#6B7280",
+                color: "#A7A1B8",
                 fontSize: 18,
                 padding: "4px",
                 lineHeight: 1,

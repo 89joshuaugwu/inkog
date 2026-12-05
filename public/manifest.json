@@ -6,9 +6,12 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0A0A0A",
-  "theme_color": "#8B5CF6",
-  "categories": ["social", "entertainment"],
+  "background_color": "#090713",
+  "theme_color": "#7035D6",
+  "categories": [
+    "social",
+    "entertainment"
+  ],
   "icons": [
     {
       "src": "/favicon.png",

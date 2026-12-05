@@ -83,7 +83,7 @@ export default function NotificationPrefs() {
     <div
       className="mt-8"
       style={{
-        backgroundColor: "#141414",
+        backgroundColor: "#151224",
         border: "1px solid rgba(139, 92, 246, 0.1)",
         borderRadius: "16px",
         padding: "24px",
@@ -91,11 +91,11 @@ export default function NotificationPrefs() {
     >
       <h4
         className="font-body text-xs font-extrabold mb-1"
-        style={{ color: "#6B7280", letterSpacing: "0.2px" }}
+        style={{ color: "#A7A1B8", letterSpacing: "0.2px" }}
       >
         NOTIFICATIONS
       </h4>
-      <p className="font-body text-xs mb-5" style={{ color: "#6B7280" }}>
+      <p className="font-body text-xs mb-5" style={{ color: "#A7A1B8" }}>
         Choose how you want to be notified
       </p>
 
@@ -174,7 +174,7 @@ function ToggleRow({
       <span style={{ fontSize: 20 }}>{emoji}</span>
       <div className="flex-1 min-w-0">
         <p className="font-body text-sm text-white font-bold">{label}</p>
-        <p className="font-body text-xs" style={{ color: "#6B7280" }}>
+        <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>
           {desc}
         </p>
       </div>
@@ -190,7 +190,9 @@ function ToggleRow({
           border: "none",
           opacity: saving ? 0.5 : 1,
         }}
-        aria-label={`${label}: ${enabled ? "enabled" : "disabled"}`}
+        role="switch"
+        aria-checked={enabled}
+        aria-label={label}
       >
         <span
           className="absolute top-[3px] rounded-full bg-white transition-all duration-200"

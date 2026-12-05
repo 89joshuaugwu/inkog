@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { doc, updateDoc, arrayUnion } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 /**
  * Notification permission banner + FCM setup.
@@ -13,6 +14,7 @@ import Image from "next/image";
  * Shows visible success/error feedback.
  */
 export default function NotificationSetup() {
+  const pathname = usePathname();
   const { user, userProfile } = useAuth();
   const [showBanner, setShowBanner] = useState(false);
   const [status, setStatus] = useState<"idle" | "requesting" | "success" | "error">("idle");
@@ -24,7 +26,7 @@ export default function NotificationSetup() {
 
     // Already granted — register token silently
     if (Notification.permission === "granted") {
-      registerToken();
+      void registerToken().catch((err) => console.warn("[FCM] Token registration unavailable:", err));
       return;
     }
 
@@ -107,17 +109,17 @@ export default function NotificationSetup() {
     sessionStorage.setItem("inkognito_notif_dismissed", "true");
   }
 
-  if (!showBanner) return null;
+  if (!showBanner || !user || !userProfile?.onboardingComplete || pathname.startsWith("/u/") || pathname.startsWith("/admin") || pathname === "/login" || pathname === "/onboarding") return null;
 
   return (
     <div
-      className="fixed bottom-20 left-4 right-4 z-[91] mx-auto max-w-md"
+      className="ink-notification-prompt"
       style={{ animation: "fade-in-up 0.3s ease-out" }}
     >
       <div
         className="flex flex-col gap-2 px-4 py-3"
         style={{
-          backgroundColor: "rgba(20,20,20,0.97)",
+          backgroundColor: "#1e1930",
           backdropFilter: "blur(16px)",
           border: `1px solid ${status === "error" ? "rgba(239,68,68,0.4)" : status === "success" ? "rgba(132,204,22,0.4)" : "rgba(139,92,246,0.3)"}`,
           borderRadius: 16,
@@ -125,7 +127,7 @@ export default function NotificationSetup() {
           transition: "border-color 0.3s",
         }}
       >
-        <div className="flex items-center gap-3">
+        <div data-prompt-card className="flex items-center gap-3">
           <Image src="/logo.png" alt="Inkognito" width={32} height={32} className="rounded-lg flex-shrink-0" />
           <div className="flex-1 min-w-0">
             {status === "success" ? (
@@ -139,7 +141,7 @@ export default function NotificationSetup() {
             ) : (
               <>
                 <p className="font-body text-sm text-white font-bold">Enable notifications</p>
-                <p className="font-body text-xs" style={{ color: "#6B7280" }}>
+                <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>
                   Know when someone messages you
                 </p>
               </>
@@ -151,7 +153,7 @@ export default function NotificationSetup() {
                 onClick={handleEnable}
                 className="font-body text-xs font-bold cursor-pointer transition-all duration-200"
                 style={{
-                  backgroundColor: "#8B5CF6",
+                  backgroundColor: "#7035D6",
                   color: "#FFFFFF",
                   padding: "8px 14px",
                   borderRadius: 20,
@@ -167,7 +169,7 @@ export default function NotificationSetup() {
                 style={{
                   background: "none",
                   border: "none",
-                  color: "#6B7280",
+                  color: "#A7A1B8",
                   fontSize: 18,
                   padding: "4px",
                   lineHeight: 1,

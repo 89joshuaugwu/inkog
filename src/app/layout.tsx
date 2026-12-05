@@ -60,8 +60,10 @@ export default function RootLayout({
           <Navbar />
           <ToastProvider>
             {children}
-            <NotificationSetup />
-            <InstallPrompt />
+            <div className="ink-prompt-stack">
+              <NotificationSetup />
+              <InstallPrompt />
+            </div>
           </ToastProvider>
         </AuthProvider>
       </body>

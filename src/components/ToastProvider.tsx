@@ -45,8 +45,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
       {/* Toast Container */}
       <div
-        className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3"
-        style={{ maxWidth: "380px" }}
+        className="ink-toast-stack flex flex-col gap-3"
+        role="status" aria-live="polite"
       >
         {toasts.map((t) => {
           const colors = {
@@ -72,12 +72,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           const c = colors[t.type];
 
           return (
-            <div
+            <button type="button"
               key={t.id}
-              className="flex items-center gap-3 font-body text-sm cursor-pointer transition-all duration-200"
+              className="flex w-full text-left items-center gap-3 font-body text-sm cursor-pointer transition-all duration-200"
               onClick={() => dismiss(t.id)}
               style={{
-                backgroundColor: "#141414",
+                backgroundColor: "#151224",
                 border: `1px solid ${c.border}`,
                 borderRadius: "14px",
                 padding: "14px 18px",
@@ -93,10 +93,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               >
                 {c.emoji}
               </span>
-              <p className="flex-1" style={{ lineHeight: "20px" }}>
+              <p className="flex-1 min-w-0" style={{ lineHeight: "20px", overflowWrap: "anywhere" }}>
                 {t.message}
               </p>
-            </div>
+            </button>
           );
         })}
       </div>

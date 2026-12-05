@@ -47,13 +47,13 @@ export default function Footer() {
           </div>
 
           {/* Links */}
-          <div className="flex gap-16 md:gap-24">
+          <div className="grid grid-cols-2 gap-6 sm:gap-16 md:gap-24">
             <div className="flex flex-col gap-4">
               <h4 className="font-body text-xs font-extrabold uppercase tracking-widest text-white">
                 Product
               </h4>
-              <FooterLink href="#features">Features</FooterLink>
-              <FooterLink href="#how-it-works">How it works</FooterLink>
+              <FooterLink href="/#features">Features</FooterLink>
+              <FooterLink href="/#how-it-works">How it works</FooterLink>
               {isLoggedIn ? (
                 <FooterLink href="/dashboard">Dashboard</FooterLink>
               ) : (
@@ -78,7 +78,7 @@ export default function Footer() {
           <p className="font-body text-xs" style={{ color: "#A7A1B8" }}>
             © {currentYear} Inkognito. All rights reserved.
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap justify-center items-center gap-3">
             <Link href="/privacy" className="font-body text-xs no-underline transition-colors duration-150" style={{ color: "#A7A1B8" }}>
               Privacy
             </Link>
