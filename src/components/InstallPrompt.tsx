@@ -23,10 +23,10 @@ export default function InstallPrompt() {
   useEffect(() => {
     // Check if already dismissed
     if (localStorage.getItem("inkognito_pwa_dismissed") === "true") return;
-    setDismissed(false);
 
     function onBeforeInstall(e: Event) {
       e.preventDefault();
+      setDismissed(false);
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     }
 

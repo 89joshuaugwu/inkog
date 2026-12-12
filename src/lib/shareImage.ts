@@ -317,7 +317,7 @@ export async function shareMessageImage(
     type: "image/png",
   });
 
-  if (navigator.share && navigator.canShare({ files: [file] })) {
+  if (navigator.share && navigator.canShare?.({ files: [file] })) {
     await navigator.share({
       files: [file],
       title: "Inkognito Message",

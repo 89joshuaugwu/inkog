@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
 
   return (
     <div
-      className="ink-auth-shell flex items-center justify-center px-4"
+      className="ink-auth-shell admin-auth"
       style={{ backgroundColor: "#090713" }}
     >
       <div className="w-full max-w-md">
@@ -74,11 +74,11 @@ export default function AdminLoginPage() {
             boxShadow: "0px 8px 32px rgba(0, 0, 0, 0.35)",
           }}
         >
-          {/* Top gradient accent — red for admin */}
+          {/* Top gradient accent */}
           <div
             className="absolute top-0 left-0 right-0 h-1"
             style={{
-              background: "linear-gradient(90deg, #EF4444, #8B5CF6)",
+              background: "linear-gradient(90deg, #6933e5, #067ca8)",
             }}
           />
 
@@ -148,7 +148,7 @@ export default function AdminLoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@inkognito.com"
+                placeholder="Email address"
                 autoComplete="email"
                 required
                 className="w-full font-body outline-none transition-all duration-200"
@@ -252,7 +252,7 @@ export default function AdminLoginPage() {
               disabled={loading || !email.trim() || !password.trim()}
               className="w-full font-body text-sm font-bold cursor-pointer transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               style={{
-                background: "linear-gradient(135deg, #EF4444, #8B5CF6)",
+                background: "linear-gradient(135deg, #6933e5, #067ca8)",
                 color: "#FFFFFF",
                 padding: "16px 28px",
                 borderRadius: "28px",

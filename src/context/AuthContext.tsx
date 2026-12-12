@@ -37,6 +37,11 @@ export interface UserProfile {
   username: string;
   bio: string;
   prompt: string;
+  notificationPrefs?: {
+    emailNewMessage?: boolean;
+    emailLoginAlert?: boolean;
+    pushNewMessage?: boolean;
+  };
   onboardingComplete: boolean;
   role: string;
   createdAt: unknown;
@@ -203,12 +208,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
-      if (firebaseUser) {
-        await fetchProfile(firebaseUser);
-      } else {
+      if (!firebaseUser) {
         setUserProfile(null);
+        setLoading(false);
+        return;
       }
-      setLoading(false);
+      setLoading(true);
+      try {
+        await fetchProfile(firebaseUser);
+      } catch {
+        setUserProfile(null);
+      } finally {
+        setLoading(false);
+      }
     });
 
     return () => unsubscribe();
@@ -224,8 +236,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile &&
         profile.onboardingComplete &&
         result.user.email &&
-        (profile as unknown as { notificationPrefs?: { emailLoginAlert?: boolean } })
-          .notificationPrefs?.emailLoginAlert !== false
+        profile.notificationPrefs?.emailLoginAlert !== false
       ) {
         sendEmail("login_alert", result.user.email, {
           displayName: profile.displayName || result.user.displayName || "",
@@ -267,7 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
-        userProfile,
+        userProfile: userProfile?.uid === user?.uid ? userProfile : null,
         loading,
         signInWithGoogle,
         signOut,

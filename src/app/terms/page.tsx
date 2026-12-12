@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="ink-legal">
+    <>
+      <main className="ink-legal">
       <div className="max-w-[720px] mx-auto px-4 sm:px-6 py-12 md:py-20">
         {/* Header */}
         <div className="mb-12">
@@ -107,15 +108,10 @@ export default function TermsPage() {
             </a>.
           </Section>
         </div>
-        
-        {/* Back link */}
-        <div className="mt-16 pt-8" style={{ borderTop: "1px solid rgba(139,92,246,0.15)" }}>
-          <Link href="/" className="font-body text-sm no-underline" style={{ color: "#A78BFA" }}>
-            ← Back to Inkognito
-          </Link>
-        </div>
       </div>
-    </div>
+      </main>
+      <Footer />
+    </>
   );
 }
 
@@ -125,7 +121,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="font-display font-bold text-white mb-3" style={{ fontSize: 22, letterSpacing: "-0.5px" }}>
         {title}
       </h2>
-      <div className="font-body text-sm leading-7" style={{ color: "rgba(255,255,255,0.65)" }}>
+      <div className="font-body text-base leading-7" style={{ color: "var(--ink-subtle)" }}>
         {children}
       </div>
     </div>

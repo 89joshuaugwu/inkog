@@ -372,14 +372,14 @@ export async function shareProfileCard(
     { type: "image/png" }
   );
 
-  if (navigator.share && navigator.canShare({ files: [file] })) {
+  if (navigator.share && navigator.canShare?.({ files: [file] })) {
     await navigator.share({
       files: [file],
       title: `${profile.displayName} on Inkognito`,
       text: `${typeConfig.prompt} 👻\n${linkUrl}`,
     });
   } else {
-    downloadProfileCard(profile, typeConfig, linkUrl);
+    await downloadProfileCard(profile, typeConfig, linkUrl);
   }
 }
 

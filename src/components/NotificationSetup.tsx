@@ -20,27 +20,6 @@ export default function NotificationSetup() {
   const [status, setStatus] = useState<"idle" | "requesting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
-  useEffect(() => {
-    if (!user || !userProfile?.onboardingComplete) return;
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
-
-    // Already granted — register token silently
-    if (Notification.permission === "granted") {
-      void registerToken().catch((err) => console.warn("[FCM] Token registration unavailable:", err));
-      return;
-    }
-
-    // Already denied — nothing we can do
-    if (Notification.permission === "denied") return;
-
-    // User dismissed our banner this session
-    if (sessionStorage.getItem("inkognito_notif_dismissed")) return;
-
-    const timer = setTimeout(() => setShowBanner(true), 3000);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, userProfile]);
-
   const registerToken = useCallback(async () => {
     if (!user) throw new Error("No user");
 
@@ -78,6 +57,26 @@ export default function NotificationSetup() {
 
     return token;
   }, [user]);
+
+  useEffect(() => {
+    if (!user || !userProfile?.onboardingComplete) return;
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+
+    // Already granted — register token silently
+    if (Notification.permission === "granted") {
+      void registerToken().catch((err) => console.warn("[FCM] Token registration unavailable:", err));
+      return;
+    }
+
+    // Already denied — nothing we can do
+    if (Notification.permission === "denied") return;
+
+    // User dismissed our banner this session
+    if (sessionStorage.getItem("inkognito_notif_dismissed")) return;
+
+    const timer = setTimeout(() => setShowBanner(true), 3000);
+    return () => clearTimeout(timer);
+  }, [user, userProfile?.onboardingComplete, registerToken]);
 
   async function handleEnable() {
     setStatus("requesting");

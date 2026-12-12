@@ -1,17 +1,17 @@
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import { Sticker } from "@/components/Formats";
 
 export default function CTASection() {
+  const { user, userProfile } = useAuth();
+  const ready = user && userProfile?.onboardingComplete;
   return (
-    <section id="cta" className="ink-section pt-0">
-      <div className="ink-shell">
-        <div className="ink-final-cta">
-          <div>
-            <h2 className="ink-heading">Ready to hear the truth?</h2>
-            <p>Create your Inkognito profile, share your link, and start receiving real anonymous messages from the people around you.</p>
-          </div>
-          <Link href="/login" className="ink-primary">Get started — it&apos;s free <span aria-hidden="true">→</span></Link>
-        </div>
-      </div>
+    <section className="ink-shell final-call">
+      <Sticker name="crush" />
+      <h2 className="ink-heading">What are they <em>really</em> thinking?</h2>
+      <Link className="ink-primary" href={ready ? "/dashboard" : "/login"}>
+        {ready ? "Share your link" : "Get your free link"} <span aria-hidden="true" className="arrow-up" />
+      </Link>
     </section>
   );
 }

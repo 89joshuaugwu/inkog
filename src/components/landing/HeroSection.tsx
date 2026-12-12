@@ -1,71 +1,76 @@
-"use client";
-
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, type PointerEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { getAvailableTypes } from "@/lib/messageTypes";
+import { getMessageType, type MessageTypeConfig } from "@/lib/messageTypes";
+import { formats, Sticker } from "@/components/Formats";
 
 const words = ["Anonymously.", "Honestly.", "Freely.", "Unfiltered."];
-const messages = ["Your smile is everything 😍", "I've always wanted to tell you... 🤫", "No cap, you're the realest 💯"];
-const particles = [[8, 15], [92, 22], [18, 75], [85, 68], [45, 10], [72, 85], [30, 92], [60, 5]];
+const stories = [
+  { key: "crush", reply: "I lowkey like you", reaction: "heart" },
+  { key: "confess", reply: "Can I tell you a secret?", reaction: "confess" },
+];
 
-export default function HeroSection() {
+export default function HeroSection({ onSelect }: { onSelect: (format: MessageTypeConfig) => void }) {
   const { user, userProfile } = useAuth();
   const hasLink = Boolean(user && userProfile?.onboardingComplete);
-  const [paused, setPaused] = useState(false);
-  const glow = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+
+  function followPointer(event: PointerEvent<HTMLElement>) {
+    if (!scene.current || event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    scene.current.style.setProperty("--dx", `${((event.clientX - bounds.left) / bounds.width - .5) * 24}px`);
+    scene.current.style.setProperty("--dy", `${((event.clientY - bounds.top) / bounds.height - .5) * 22}px`);
+  }
 
   return (
-    <section id="hero" className="ink-hero" aria-labelledby="ink-hero-title" data-paused={paused}
-      onPointerMove={(event) => {
-        if (paused || event.pointerType !== "mouse" || !glow.current || !glow.current.getClientRects().length) return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        glow.current.style.transform = `translate(${event.clientX - bounds.left}px, ${event.clientY - bounds.top}px)`;
-      }}>
-      <div className="ink-hero-atmosphere" aria-hidden="true">
-        <div ref={glow} className="ink-hero-glow" />
-        {particles.map(([x, y], index) => (
-          <i key={x} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `-${index * .7}s` }} />
-        ))}
-        <span className="ink-hero-ghost">👻</span><span className="ink-hero-bolt">⚡</span>
-        <span className="ink-hero-lock">🔒</span><span className="ink-hero-chat">💬</span>
-      </div>
-
-      <div className="ink-hero-copy">
-        <p className="ink-hero-location">Live in Nigeria 🇳🇬</p>
-        <h1 id="ink-hero-title" className="font-display">
-          Say it.<span className="sr-only"> Anonymously.</span>{" "}
-          <span className="ink-hero-words" aria-hidden="true">
-            {words.map((word, index) => (
-              <span key={word} style={{ animationDelay: `${index * 3.2}s` }}>{word}</span>
-            ))}
-          </span>
-        </h1>
-        <p className="ink-hero-description">
-          Nigeria&apos;s boldest anonymous messaging platform. Get real opinions, honest confessions,
-          and unfiltered thoughts from your people — no fear, no judgment.
-        </p>
-        <div className="ink-hero-actions">
-          <Link href={hasLink ? "/dashboard" : "/login"} className="ink-primary">
-            {hasLink ? "Open your dashboard" : "Create your link"} <span aria-hidden="true">→</span>
-          </Link>
-          <Link href="#how-it-works" className="ink-secondary">See how it works</Link>
+    <section id="hero" className="ink-hero" aria-labelledby="ink-hero-title" onPointerMove={followPointer}>
+      <div className="hero-sky" aria-hidden="true"><i /><i /><i /></div>
+      <div className="hero-scene" ref={scene}>
+        <div className="hero-copy">
+          <h1 id="ink-hero-title">
+            <span className="hero-first">Say it.<i aria-hidden="true" /></span>
+            <span className="sr-only"> Anonymously.</span>
+            <span className="hero-words" aria-hidden="true">
+              {words.map((word, i) => <span key={word} style={{ animationDelay: `${i * 3.6 - .44}s` }}>{word}</span>)}
+            </span>
+          </h1>
+          <p>Share a link. Get anonymous confessions, hot takes and honest answers from your people.</p>
+          <div className="hero-actions">
+            <Link href={hasLink ? "/dashboard" : "/login"} className="ink-primary">
+              {hasLink ? "Dashboard" : "Create your link"} <span aria-hidden="true" className="arrow-up" />
+            </Link>
+            <Link href="#features" className="hero-explore">Try a prompt <span aria-hidden="true">↓</span></Link>
+          </div>
         </div>
-        <ul className="ink-hero-details">
-          <li>Anonymous by default</li><li>{getAvailableTypes().length} message formats</li>
-        </ul>
-        <ul className="ink-hero-samples" aria-label="Example messages">
-          {messages.map((message) => <li key={message}>{message}</li>)}
-        </ul>
+        <div className="story-pair" aria-label="Example messages">
+          {stories.map(({ key, reply, reaction }) => (
+            <a key={key} href="#features" className={`hero-story story-${key}`} onClick={() => onSelect(getMessageType(key))}
+              aria-label={`${reply} — try ${getMessageType(key).title}`}>
+              <span className="story-motion">
+                <span className="story-photo" />
+                <Sticker name={reaction} />
+                <span className="story-bubble">{reply}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+        <span aria-hidden="true" className="hero-floater ghost"><Sticker name="general" /></span>
+        <span aria-hidden="true" className="hero-floater bolt"><Sticker name="bolt" /></span>
+        <div className="hero-stars" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
       </div>
-
-      <button type="button" className="ink-hero-motion" onClick={() => setPaused(!paused)}
-        aria-label={paused ? "Play hero animation" : "Pause hero animation"}
-        title={paused ? "Play animation" : "Pause animation"}>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-          {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 3h3v10H4zm5 0h3v10H9z" />}
-        </svg>
-      </button>
+      <div className="format-ribbon">
+        <div className="ribbon-track">
+          {[0, 1].map((copy) => (
+            <div key={copy} aria-hidden={copy === 1}>
+              {formats.map((format) => (
+                <a key={format.key} href="#features" tabIndex={copy ? -1 : 0} onClick={() => onSelect(format)}>
+                  <Sticker name={format.key} />{format.title}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,128 +1,64 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { formatLink, requestedFormat } from "@/lib/formatLink";
+import { Sticker } from "@/components/Formats";
+import Loading from "@/app/loading";
 
 export default function LoginPage() {
   const { user, userProfile, loading, signInWithGoogle } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const router = useRouter();
 
   useEffect(() => {
     if (!loading && user && userProfile) {
-      if (!userProfile.onboardingComplete) {
-        router.push("/onboarding");
-      } else {
-        router.push("/dashboard");
-      }
+      const destination = userProfile.onboardingComplete ? "/dashboard" : "/onboarding";
+      router.replace(formatLink(destination, requestedFormat().key));
     }
   }, [user, userProfile, loading, router]);
 
-  if (loading) {
-    return (
-      <div
-        className="flex items-center justify-center min-h-screen"
-        style={{ backgroundColor: "#090713" }}
-      >
-        <div
-          className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin"
-          style={{ borderColor: "#8B5CF6", borderTopColor: "transparent" }}
-        />
-      </div>
-    );
+  async function signIn() {
+    setError("");
+    setBusy(true);
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      setError((error as { code?: string }).code === "auth/popup-blocked"
+        ? "Allow pop-ups for Inkognito, then try again."
+        : "Sign-in didn’t finish. Try again when you’re ready.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  if (user) return null;
+  if (loading || (user && userProfile)) return <Loading />;
+  if (user) return (
+    <main className="ink-auth-shell">
+      <div className="profile-panel status-panel">
+        <h1 className="app-title">Couldn’t load your profile</h1>
+        <p>Check your connection, then try loading your account again.</p>
+        <button className="ink-primary" onClick={() => location.reload()}>Try again</button>
+      </div>
+    </main>
+  );
 
   return (
-    <div
-      className="ink-auth-shell flex items-center justify-center px-4"
-      style={{ backgroundColor: "#090713" }}
-    >
-      <div className="w-full max-w-md">
-        {/* Login Card */}
-        <div
-          className="ink-login-card relative overflow-hidden"
-          style={{
-            backgroundColor: "#151224",
-            border: "1px solid rgba(139, 92, 246, 0.2)",
-            borderRadius: "24px",
-            padding: "48px 32px",
-            boxShadow: "0px 8px 32px rgba(0, 0, 0, 0.35)",
-          }}
-        >
-          {/* Top gradient accent */}
-          <div
-            className="absolute top-0 left-0 right-0 h-1"
-            style={{
-              background: "linear-gradient(90deg, #7C3AED, #06B6D4)",
-            }}
-          />
-
-          {/* Logo */}
-          <div className="flex items-center justify-center gap-2.5 mb-8">
-            <Image
-              src="/logo.png"
-              alt="Inkognito icon"
-              width={40}
-              height={40}
-              priority
-            />
-            <span
-              className="font-display text-white font-bold text-2xl"
-              style={{ letterSpacing: "-0.5px" }}
-            >
-              Inkognito
-            </span>
-          </div>
-
-          {/* Heading */}
-          <h1
-            className="font-display font-bold text-white text-center mb-3"
-            style={{
-              fontSize: "clamp(28px, 5vw, 36px)",
-              lineHeight: "1.2",
-              letterSpacing: "-1px",
-            }}
-          >
-            Welcome back
-          </h1>
-          <p
-            className="font-body text-center mb-10"
-            style={{ color: "#A7A1B8", fontSize: "15px", lineHeight: "22px" }}
-          >
-            Sign in to see your anonymous messages
-          </p>
-
-          {/* Google Sign In Button */}
-          <button
-            id="google-signin-btn"
-            onClick={signInWithGoogle}
-            className="w-full flex items-center justify-center gap-3 font-body text-sm font-bold cursor-pointer transition-all duration-200"
-            style={{
-              backgroundColor: "#FFFFFF",
-              color: "#090713",
-              padding: "16px 28px",
-              borderRadius: "28px",
-              border: "none",
-              minHeight: "52px",
-              boxShadow: "0px 4px 16px rgba(0, 0, 0, 0.25)",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "scale(1.02)";
-              e.currentTarget.style.boxShadow =
-                "0px 8px 24px rgba(0, 0, 0, 0.3)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "scale(1)";
-              e.currentTarget.style.boxShadow =
-                "0px 4px 16px rgba(0, 0, 0, 0.25)";
-            }}
-          >
-            {/* Google Icon */}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <main className="ink-auth-shell">
+      <div className="profile-panel sign-in">
+        <div className="login-art" aria-hidden="true">
+          <Sticker name="heart" />
+          <Image src="/logo.png" alt="" width={100} height={100} priority />
+          <Sticker name="bolt" />
+        </div>
+        <h1 className="app-title">Your people.<br />Their honest takes.</h1>
+        <p>Sign in to get your own link or see what your friends have sent you.</p>
+        <button type="button" className="ink-primary google" disabled={busy} onClick={signIn}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
                 fill="#4285F4"
@@ -140,53 +76,11 @@ export default function LoginPage() {
                 fill="#EA4335"
               />
             </svg>
-            Continue with Google
-          </button>
-
-          {/* Divider */}
-          <div className="flex items-center gap-4 my-8">
-            <div
-              className="flex-1 h-px"
-              style={{ backgroundColor: "rgba(139, 92, 246, 0.15)" }}
-            />
-            <span className="font-body text-xs" style={{ color: "#A7A1B8" }}>
-              Google sign-in only
-            </span>
-            <div
-              className="flex-1 h-px"
-              style={{ backgroundColor: "rgba(139, 92, 246, 0.15)" }}
-            />
-          </div>
-
-          {/* Info */}
-          <p
-            className="font-body text-xs text-center leading-5"
-            style={{ color: "#A7A1B8" }}
-          >
-            By signing in, you agree to let people send you anonymous messages.
-            Your identity is never shared with message senders.
-          </p>
-        </div>
-
-        {/* Back to home */}
-        <div className="text-center mt-8">
-          <Link
-            href="/"
-            className="font-body text-sm no-underline transition-colors duration-150"
-            style={{ color: "#8B5CF6" }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = "#A78BFA";
-              e.currentTarget.style.textDecoration = "underline";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = "#8B5CF6";
-              e.currentTarget.style.textDecoration = "none";
-            }}
-          >
-            ← Back to home
-          </Link>
-        </div>
+          {busy ? "Signing you in…" : "Continue with Google"}
+        </button>
+        {error && <span role="alert">{error}</span>}
+        <small>By continuing, you agree to the <Link href="/terms">Terms</Link> and acknowledge our <Link href="/privacy">Privacy Policy</Link>.</small>
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { useToast } from "@/components/ToastProvider";
 
 export interface NotificationPreferences {
   emailNewMessage: boolean;
@@ -23,36 +22,21 @@ const DEFAULTS: NotificationPreferences = {
  * Saves immediately on toggle — no "Save" button needed.
  */
 export default function NotificationPrefs() {
-  const { user, userProfile } = useAuth();
-  const [prefs, setPrefs] = useState<NotificationPreferences>(DEFAULTS);
-  const [saving, setSaving] = useState<string | null>(null);
-
-  // Load prefs from profile
-  useEffect(() => {
-    if (userProfile) {
-      const stored = (userProfile as unknown as Record<string, unknown>).notificationPrefs as Partial<NotificationPreferences> | undefined;
-      setPrefs({ ...DEFAULTS, ...stored });
-    }
-  }, [userProfile]);
+  const { user, userProfile, updateProfile } = useAuth();
+  const { toast } = useToast();
+  const prefs = { ...DEFAULTS, ...userProfile?.notificationPrefs };
+  const [saving, setSaving] = useState(false);
 
   async function togglePref(key: keyof NotificationPreferences) {
     if (!user || saving) return;
-
-    const newValue = !prefs[key];
-    const updated = { ...prefs, [key]: newValue };
-    setPrefs(updated);
-    setSaving(key);
-
+    setSaving(true);
     try {
-      await updateDoc(doc(db, "users", user.uid), {
-        notificationPrefs: updated,
-      });
-    } catch (err) {
-      console.error("Failed to save notification pref:", err);
-      // Revert on failure
-      setPrefs(prefs);
+      await updateProfile({ notificationPrefs: { ...prefs, [key]: !prefs[key] } });
+    } catch {
+      toast("Couldn’t save that notification setting. Try again.", "error");
+    } finally {
+      setSaving(false);
     }
-    setSaving(null);
   }
 
   const items: { key: keyof NotificationPreferences; emoji: string; label: string; desc: string; category: "email" | "push" }[] = [
@@ -74,7 +58,7 @@ export default function NotificationPrefs() {
       key: "pushNewMessage",
       emoji: "🔔",
       label: "Push notifications",
-      desc: "Get a push notification on all your devices",
+      desc: "On devices with notification permission",
       category: "push",
     },
   ];
@@ -96,7 +80,7 @@ export default function NotificationPrefs() {
         NOTIFICATIONS
       </h4>
       <p className="font-body text-xs mb-5" style={{ color: "#A7A1B8" }}>
-        Choose how you want to be notified
+        Changes save automatically.
       </p>
 
       {/* Email section header */}
@@ -116,7 +100,7 @@ export default function NotificationPrefs() {
             label={item.label}
             desc={item.desc}
             enabled={prefs[item.key]}
-            saving={saving === item.key}
+            saving={saving}
             onToggle={() => togglePref(item.key)}
           />
         ))}
@@ -141,7 +125,7 @@ export default function NotificationPrefs() {
             label={item.label}
             desc={item.desc}
             enabled={prefs[item.key]}
-            saving={saving === item.key}
+            saving={saving}
             onToggle={() => togglePref(item.key)}
           />
         ))}

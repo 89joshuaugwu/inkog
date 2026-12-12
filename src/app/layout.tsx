@@ -6,6 +6,8 @@ import Navbar from "@/components/Navbar";
 import NotificationSetup from "@/components/NotificationSetup";
 import InstallPrompt from "@/components/InstallPrompt";
 import "./globals.css";
+import "./social.css";
+import "./product.css";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--ink-font-display",

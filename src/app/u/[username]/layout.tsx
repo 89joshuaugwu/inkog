@@ -12,19 +12,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   let displayName = username;
   let bio = "Send anonymous messages — no judgment, no filters.";
 
+  // A slow social preview lookup must not block the writing screen.
+  let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
     const q = query(
       collection(db, "users"),
       where("username", "==", username)
     );
-    const snapshot = await getDocs(q);
-    if (!snapshot.empty) {
+    const snapshot = await Promise.race([
+      getDocs(q),
+      new Promise<null>(resolve => { timeout = setTimeout(() => resolve(null), 1500); }),
+    ]);
+    if (snapshot && !snapshot.empty) {
       const data = snapshot.docs[0].data();
       displayName = data.displayName || username;
       bio = data.bio || bio;
     }
   } catch {
-    // Fallback to defaults
+    // The default title still identifies the recipient.
+  } finally {
+    clearTimeout(timeout);
   }
 
   const title = `Send @${username} an anonymous message`;

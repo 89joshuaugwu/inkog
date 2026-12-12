@@ -124,7 +124,7 @@ export const MESSAGE_TYPES: Record<string, MessageTypeConfig> = {
 };
 
 export function getMessageType(type?: string): MessageTypeConfig {
-  if (!type || !MESSAGE_TYPES[type]) return MESSAGE_TYPES.general;
+  if (!type || !Object.hasOwn(MESSAGE_TYPES, type)) return MESSAGE_TYPES.general;
   return MESSAGE_TYPES[type];
 }
 

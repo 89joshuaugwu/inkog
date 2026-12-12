@@ -119,7 +119,6 @@ function ConfirmModal({
 // ── Mini SVG Bar Chart ────────────────────────────────────────
 function BarChart({ data }: { data: { label: string; value: number }[] }) {
   const max = Math.max(...data.map(d => d.value), 1);
-  const slotW = 100 / data.length;
 
   return (
     <svg width="100%" height="90" viewBox="0 0 280 90" preserveAspectRatio="none">
@@ -204,7 +203,7 @@ export default function AdminPage() {
   const [lastMsgDoc, setLastMsgDoc] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
   const [hasMoreUsers, setHasMoreUsers] = useState(true);
   const [hasMoreMessages, setHasMoreMessages] = useState(true);
-  const [dataLoaded, setDataLoaded] = useState(false);
+  const [now, setNow] = useState(Date.now);
 
   // Filters
   const [userSearch, setUserSearch] = useState("");
@@ -219,7 +218,7 @@ export default function AdminPage() {
     title: string; body: string; confirmLabel: string; onConfirm: () => void;
   } | null>(null);
 
-  const allTypes = getAvailableTypes();
+  const allTypes = useMemo(() => getAvailableTypes(), []);
 
   // ── Auth ──────────────────────────────────────────────────
   useEffect(() => {
@@ -252,46 +251,47 @@ export default function AdminPage() {
   }, [adminUser]);
 
   // ── Fetch Users ───────────────────────────────────────────
-  const fetchUsers = useCallback(async (loadMore = false) => {
+  const fetchUsers = useCallback(async (cursor?: QueryDocumentSnapshot<DocumentData> | null) => {
     setUsersLoading(true);
     try {
-      const q = loadMore && lastUserDoc
-        ? query(collection(db, "users"), orderBy("createdAt", "desc"), startAfter(lastUserDoc), limit(PAGE_SIZE))
+      const q = cursor
+        ? query(collection(db, "users"), orderBy("createdAt", "desc"), startAfter(cursor), limit(PAGE_SIZE))
         : query(collection(db, "users"), orderBy("createdAt", "desc"), limit(PAGE_SIZE));
       const snap = await getDocs(q);
       const rows = snap.docs.map(d => ({ uid: d.id, ...d.data() } as UserRow));
-      setAllUsers(prev => loadMore ? [...prev, ...rows] : rows);
+      setAllUsers(prev => cursor ? [...prev, ...rows] : rows);
       setLastUserDoc(snap.docs[snap.docs.length - 1] || null);
       setHasMoreUsers(snap.docs.length === PAGE_SIZE);
     } catch (e) { console.error(e); }
     setUsersLoading(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── Fetch Messages ────────────────────────────────────────
-  const fetchMessages = useCallback(async (loadMore = false) => {
+  const fetchMessages = useCallback(async (cursor?: QueryDocumentSnapshot<DocumentData> | null) => {
     setMessagesLoading(true);
     try {
-      const q = loadMore && lastMsgDoc
-        ? query(collection(db, "messages"), orderBy("createdAt", "desc"), startAfter(lastMsgDoc), limit(PAGE_SIZE))
+      const q = cursor
+        ? query(collection(db, "messages"), orderBy("createdAt", "desc"), startAfter(cursor), limit(PAGE_SIZE))
         : query(collection(db, "messages"), orderBy("createdAt", "desc"), limit(PAGE_SIZE));
       const snap = await getDocs(q);
       const rows = snap.docs.map(d => ({ id: d.id, ...d.data() } as MessageRow));
-      setAllMessages(prev => loadMore ? [...prev, ...rows] : rows);
+      setAllMessages(prev => cursor ? [...prev, ...rows] : rows);
       setLastMsgDoc(snap.docs[snap.docs.length - 1] || null);
       setHasMoreMessages(snap.docs.length === PAGE_SIZE);
     } catch (e) { console.error(e); }
     setMessagesLoading(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── Initial data load ─────────────────────────────────────
   useEffect(() => {
-    if (!adminUser || dataLoaded) return;
-    fetchUsers();
-    fetchMessages();
-    setDataLoaded(true);
-  }, [adminUser, dataLoaded, fetchUsers, fetchMessages]);
+    if (!adminUser) return;
+    const initial = window.setTimeout(() => {
+      void fetchUsers();
+      void fetchMessages();
+    }, 0);
+    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => { clearTimeout(initial); clearInterval(timer); };
+  }, [adminUser, fetchUsers, fetchMessages]);
 
   // ── Delete message ────────────────────────────────────────
   function confirmDeleteMessage(id: string) {
@@ -373,14 +373,14 @@ export default function AdminPage() {
     }
     if (msgDateFilter !== "all") {
       const cutoff = {
-        today: Date.now() - 86400000,
-        week: Date.now() - 7 * 86400000,
-        month: Date.now() - 30 * 86400000,
+        today: now - 86400000,
+        week: now - 7 * 86400000,
+        month: now - 30 * 86400000,
       }[msgDateFilter] || 0;
       result = result.filter(m => m.createdAt && m.createdAt.seconds * 1000 >= cutoff);
     }
     return result;
-  }, [allMessages, msgSearch, msgTypeFilter, msgDateFilter]);
+  }, [allMessages, msgSearch, msgTypeFilter, msgDateFilter, now]);
 
   // ── Computed: flagged messages ────────────────────────────
   const flaggedMessages = useMemo(() =>
@@ -424,7 +424,6 @@ export default function AdminPage() {
   }, [allMessages, allTypes]);
 
   // ── Stats ─────────────────────────────────────────────────
-  const now = Date.now();
   const todayCount = allMessages.filter(m => m.createdAt && (now - m.createdAt.seconds * 1000) < 86400000).length;
   const weekCount = allMessages.filter(m => m.createdAt && (now - m.createdAt.seconds * 1000) < 7 * 86400000).length;
   const activeUsersCount = allUsers.filter(u => u.onboardingComplete).length;
@@ -440,7 +439,7 @@ export default function AdminPage() {
 
   function formatRelative(ts: { seconds: number } | null) {
     if (!ts) return "—";
-    const diff = Date.now() - ts.seconds * 1000;
+    const diff = now - ts.seconds * 1000;
     if (diff < 60000) return "Just now";
     if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
     if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
@@ -603,11 +602,11 @@ export default function AdminPage() {
                 aria-pressed={activeTab === tab.key}
                 className="flex items-center gap-2 font-body text-sm font-bold cursor-pointer transition-all duration-200 whitespace-nowrap rounded-xl"
                 style={{
-                  backgroundColor: activeTab === tab.key ? "rgba(239,68,68,0.14)" : "transparent",
-                  color: activeTab === tab.key ? "#fda4af" : "rgba(255,255,255,0.72)",
-                  border: activeTab === tab.key ? "1px solid rgba(239,68,68,0.32)" : "1px solid transparent",
+                  backgroundColor: activeTab === tab.key ? "#6835d3" : "transparent",
+                  color: activeTab === tab.key ? "#fff" : "rgba(255,255,255,0.72)",
+                  border: activeTab === tab.key ? "1px solid #9462fb" : "1px solid transparent",
                   padding: "9px 16px",
-                  boxShadow: activeTab === tab.key ? "0 0 16px rgba(239,68,68,0.1)" : "none",
+                  boxShadow: activeTab === tab.key ? "0 0 16px #6835d330" : "none",
                 }}
               >
                 <span>{tab.emoji}</span>
@@ -1106,7 +1105,7 @@ export default function AdminPage() {
               {hasMoreUsers && !usersLoading && !userSearch && (
                 <div className="text-center mt-6">
                   <button
-                    onClick={() => fetchUsers(true)}
+                    onClick={() => fetchUsers(lastUserDoc)}
                     className="font-body text-sm font-bold cursor-pointer transition-all duration-200"
                     style={{
                       background: "rgba(139,92,246,0.08)", color: "#A78BFA",
@@ -1268,9 +1267,12 @@ export default function AdminPage() {
                     >
                       {/* Checkbox */}
                       <button
+                        aria-label="Select message"
+                        aria-pressed={isSelected}
                         onClick={() => {
                           const s = new Set(selectedMsgs);
-                          isSelected ? s.delete(msg.id) : s.add(msg.id);
+                          if (isSelected) s.delete(msg.id);
+                          else s.add(msg.id);
                           setSelectedMsgs(s);
                         }}
                         className="flex-shrink-0 cursor-pointer transition-all duration-150 flex items-center justify-center"
@@ -1372,7 +1374,7 @@ export default function AdminPage() {
               {hasMoreMessages && !messagesLoading && !msgSearch && msgTypeFilter === "all" && msgDateFilter === "all" && (
                 <div className="text-center mt-6">
                   <button
-                    onClick={() => fetchMessages(true)}
+                    onClick={() => fetchMessages(lastMsgDoc)}
                     className="font-body text-sm font-bold cursor-pointer transition-all duration-200"
                     style={{
                       background: "rgba(139,92,246,0.08)", color: "#A78BFA",
