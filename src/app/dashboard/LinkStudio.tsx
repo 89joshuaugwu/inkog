@@ -42,7 +42,7 @@ export default function LinkStudio({ profile, selected, onSelect }: {
   const path = `/u/${profile.username}${general ? "" : "/" + selected.key}`;
   const url = window.location.origin + path;
   const prompt = general && profile.prompt ? profile.prompt : selected.prompt;
-  const text = encodeURIComponent(`${prompt}\n${url}`);
+  const text = encodeURIComponent(`${prompt.trim()}\n\n${url}`);
   const native = !!navigator.share;
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export default function LinkStudio({ profile, selected, onSelect }: {
     setBusy(true);
     try {
       if (card) await shareProfileCard(profile, { ...selected, prompt }, url);
-      else await navigator.share({ title: "Inkognito", text: prompt, url });
+      else await navigator.share({ title: `@${profile.username} · ${selected.title}`, text: prompt.trim(), url });
     } catch (error) {
       if ((error as Error).name !== "AbortError") toast("Couldn’t share. Try copying the link instead.", "error");
     } finally {

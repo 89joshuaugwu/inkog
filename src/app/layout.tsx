@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { sitePreview } from "@/lib/linkPreview";
 import { Space_Grotesk, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/components/ToastProvider";
@@ -38,12 +39,7 @@ export const metadata: Metadata = {
   verification: {
     google: "F3WW92_FNlQviz77sKTnTL-EnbLbWuh0P1snZC5e72o",
   },
-  openGraph: {
-    title: "Inkognito — Say it. Anonymously.",
-    description:
-      "Nigeria's boldest anonymous messaging platform. Send and receive anonymous messages, confessions, and real talk.",
-    type: "website",
-  },
+  ...sitePreview,
 };
 
 export default function RootLayout({
