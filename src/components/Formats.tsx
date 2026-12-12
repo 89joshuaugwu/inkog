@@ -1,14 +1,12 @@
 import { type CSSProperties, useEffect, useRef } from "react";
+import { stickerTile } from "@/lib/stickers";
 import { getAvailableTypes, type MessageTypeConfig } from "@/lib/messageTypes";
 
 export const formats = getAvailableTypes();
 
-// Tiles in the local four-column Fluent Emoji sprite, in reading order.
-const tiles = ["general", "rate", "describe", "confess", "ship", "surgery", "savage", "db", "gbas", "crush", "heart", "bolt"];
-
 export function Sticker({ name }: { name: string }) {
-  const tile = Math.max(0, tiles.indexOf(name));
-  const position = `${(tile % 4) * 100 / 3}% ${Math.floor(tile / 4) * 50}%`;
+  const { column, row } = stickerTile(name);
+  const position = `${column * 100 / 3}% ${row * 50}%`;
   return <span aria-hidden="true" className="sticker" style={{ backgroundPosition: position }} />;
 }
 
